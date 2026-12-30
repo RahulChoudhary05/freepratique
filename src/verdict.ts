@@ -1,0 +1,32 @@
+import type { AdvisoryResult, Comparison, Verdict } from './types.ts';
+
+/** The only notes that may stand next to NOW. Anything else has not been read or judged by anybody, so a listed fix is not enough. */
+const CALM = new Set(['dependency-range', 'dropped-dependency', 'install-removed', 'moved-code', 'env', 'runs-install', 'own-text']);
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * Turns the evidence into one answer. ROUTINE is only given when nothing that runs has changed: a quiet
+ * security fix looks like ordinary code, and this version has no way to recognise one.
+ */
+export function decide(c: Comparison, advisories: AdvisoryResult | undefined): { verdict: Verdict; reasons: string[] } {
+  const stops = c.findings.filter(f => f.level === 'stop');
+  const malware = advisories ? [...advisories.introduced, ...advisories.remaining].filter(a => a.malware) : [];
+  const fixes = advisories?.fixed.filter(a => !a.malware) ?? [];
+  const fixText = `It fixes ${plural(fixes.length, 'published security problem')}`;
+
+  if (malware.length) return { verdict: 'WAIT', reasons: ['This version is listed as malware. Do not install it.'] };
+  const added = advisories?.introduced ?? [];
+  if (added.length) return { verdict: 'WAIT', reasons: [`It adds ${plural(added.length, 'published security problem')} that the other version does not have.`, ...(fixes.length ? [`${fixText.replace('It fixes', 'It also fixes')}.`] : [])] };
+  if (stops.length) return { verdict: 'WAIT', reasons: [`It gains ${plural(stops.length, 'ability', 'abilities')} that a person should check first.`, ...(fixes.length ? [`${fixText}, so check it soon.`] : [])] };
+  if (c.unread.length) return { verdict: 'UNSURE', reasons: [`${plural(c.unread.length, 'changed code file')} could not be read.`, ...(fixes.length ? [`${fixText}.`] : [])] };
+  if (advisories?.wasMalware?.length) return { verdict: 'UNSURE', reasons: ['The older version is listed as malware, so looking like it proves nothing. Compare with an earlier version instead.', ...(fixes.length ? [`${fixText}.`] : [])] };
+  const open = c.findings.filter(f => !CALM.has(f.rule));
+  if (fixes.length && open.length) return { verdict: 'UNSURE', reasons: [`${fixText}, but it also brings ${plural(open.length, 'thing')} this tool cannot judge. Read ${open.length === 1 ? 'it' : 'them'} below, then update soon.`] };
+  if (fixes.length) return { verdict: 'NOW', reasons: [`${fixText}, and no warning signs were found.`] };
+  if (!c.changes.length && !c.findings.length) return { verdict: 'ROUTINE', reasons: ['No code that runs has changed.', ...(advisories ? [] : ['Published security problems could not be looked up.'])] };
+  const ranges = c.findings.filter(f => f.rule === 'dependency-range').length;
+  if (!c.changes.length && ranges === c.findings.length) return { verdict: 'UNSURE', reasons: [`Its own code did not change. It asks for ${ranges === 1 ? 'another version of one dependency' : `other versions of ${ranges} dependencies`}, so anything new comes from there.`] };
+  if (!c.changes.length) return { verdict: 'UNSURE', reasons: ['No warning signs were found and its own code reads the same, but there is something here it cannot judge. It is listed below.'] };
+  return { verdict: 'UNSURE', reasons: ['No warning signs were found, but the code did change.', 'FreePratique cannot tell yet whether those changes quietly fix a security problem.'] };
+}

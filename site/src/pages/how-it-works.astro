@@ -1,0 +1,226 @@
+---
+import Diff from '../components/Diff.astro';
+import Flag from '../components/Flag.astro';
+import data from '../data/sentry.json';
+import { FLAGS, VERDICTS } from '../flags.ts';
+import Page from '../layouts/Page.astro';
+// Everything shown beside the steps comes from one real result, the same file the home page uses.
+const { name, from, to, stats, changes, findings, advisories } = data;
+const edit = changes.find(c => c.type === 'changed' && c.places[0]!.file.includes('/esm/'))!;
+const twice = changes.find(c => c.name === 'isSentryTunnelRequest')!;
+const fixed = advisories.fixed[0]!;
+const comment = edit.before!.split('\n').map(l => l.trim()).find(l => l.startsWith('// Check if'))!;
+const stops = findings.filter((f: { level?: string }) => f.level === 'stop').length, notes = findings.length - stops;
+const steps = [['download', 'Download'], ['structure', 'Read as structure'], ['match', 'Match old and new'], ['abilities', 'Compare abilities'], ['advisories', 'Look up problems'], ['answer', 'Pick the answer']] as const;
+const result = `/check?p=${name}&from=${from}&to=${to}`;
+---
+<Page title="How it works: an npm update check in six steps | FreePratique" heading="Two versions in. One answer out." kicker="How it works" crumb="How it works" updated="2026-12-29" next={['/rules', '/research', '/check']}
+  description="From download to answer: how FreePratique compares two npm versions, ignores noise, finds new abilities and picks NOW, WAIT, ROUTINE or UNSURE."
+  intro="A check has six steps, always in the same order. Nothing in between installs or runs the package. This page follows one real update through all six.">
+  <div slot="aside" class="ticket">
+    <p class="kicker plain">The update on this page</p>
+    <p class="pkg"><code>{name}</code></p>
+    <p class="vers num"><span>{from}</span><i aria-hidden="true"></i><span class="sr">to</span><span>{to}</span></p>
+    <p class="soft">It closed a hole that let requests skip middleware. <a href={result}>Open the full result</a></p>
+  </div>
+
+  <div class="with-rail">
+    <nav class="rail" data-spy aria-label="On this page">
+      <p class="kicker plain">Six steps</p>
+      <ol>
+        {steps.map(([id, label], i) => <li><a href={`#${id}`}><span class="num">{i + 1}</span>{label}</a></li>)}
+        <li class="gap"><a href="#failure">When a check fails</a></li>
+        <li><a href="#engine">Browser and terminal</a></li>
+      </ol>
+    </nav>
+
+    <div>
+      <ol class="steps">
+        <li id="download">
+          <div class="say">
+            <p class="n num" aria-hidden="true">1</p>
+            <h2>Fetch both versions. Trust neither.</h2>
+            <p>Both archives come straight from npm, and each must match the hash npm published. They are unpacked in memory, with strict limits.</p>
+          </div>
+          <div class="show">
+            <p class="kicker plain">An archive is refused when</p>
+            <ul class="rows">
+              <li>npm might unpack it differently from this tool</li>
+              <li>it tries to write outside its folder</li>
+              <li>it expands without end</li>
+            </ul>
+            <p class="here"><b>In this update</b> Both archives, {from} and {to}, matched their hash and were read.</p>
+          </div>
+        </li>
+
+        <li id="structure">
+          <div class="say">
+            <p class="n num" aria-hidden="true">2</p>
+            <h2>Read code as structure, not as text.</h2>
+            <p>Each JavaScript file is parsed into a syntax tree, then split into its functions and top-level statements. What cannot change how code behaves disappears here.</p>
+          </div>
+          <div class="show">
+            <p class="kicker plain">Gone after this step</p>
+            <ul class="gone-list"><li>Comments</li><li>Spacing</li><li>Quote style</li><li>A text that is only the package’s own version</li></ul>
+            <p class="here"><b>In this update</b> {from} had this comment and {to} does not. It is not counted as a change:</p>
+            <p class="struck"><code>{comment}</code></p>
+          </div>
+        </li>
+
+        <li id="match" class="wide">
+          <div class="say">
+            <p class="n num" aria-hidden="true">3</p>
+            <h2>Pair every function with its old self.</h2>
+            <p>The pairing covers the whole package, so a renamed file or a moved function is still recognised. What remains is what truly changed.</p>
+            <p>The order of statements in each file, every other file, and every package.json field that affects installing or loading are compared as well. The same edit shipped as CommonJS and ESM is shown once.</p>
+          </div>
+          <div class="show">
+            <p class="kicker plain">In this update</p>
+            <dl class="figs">
+              <div><dt>code files changed</dt><dd class="fig">{stats.codeFilesChanged}<small> of {stats.codeFiles}</small></dd></div>
+              <div><dt>separate changes left</dt><dd class="fig">{changes.length}</dd></div>
+              <div><dt>other files changed</dt><dd class="fig">{stats.otherFilesChanged}</dd></div>
+            </dl>
+            <p class="here"><b>Shown once</b> <code>{twice.name}</code> was added to {twice.places.length} builds, {twice.places.map(p => p.file.split('/')[1]).join(' and ')}. It is listed as one change.</p>
+          </div>
+          <div class="full">
+            <p class="where"><code>{edit.places[0]!.file}:{edit.places[0]!.line}</code></p>
+            <Diff before={edit.before!} after={edit.after!} label={`One real change in ${name}`} />
+            <p class="soft cap">The old check let any address through that started with the tunnel path. The new one calls a stricter helper.</p>
+          </div>
+        </li>
+
+        <li id="abilities">
+          <div class="say">
+            <p class="n num" aria-hidden="true">4</p>
+            <h2>List what each version can do.</h2>
+            <p>Use the network, start programs, read keys, run text as code. An ability the old version already had is not news. A new one may be a <a href="/rules">warning sign</a>.</p>
+          </div>
+          <div class="show">
+            <p class="kicker plain">In this update</p>
+            <dl class="figs">
+              <div><dt>warning signs</dt><dd class="fig">{stops}</dd></div>
+              <div><dt>notes</dt><dd class="fig">{notes}</dd></div>
+            </dl>
+            <p class="here">No warning sign matched. Every note says the same: it asks for newer versions of packages it depends on. <a href="/rules">Read all the rules it was checked against</a></p>
+          </div>
+        </li>
+
+        <li id="advisories">
+          <div class="say">
+            <p class="n num" aria-hidden="true">5</p>
+            <h2>Ask what is already known.</h2>
+            <p>Both versions are looked up on <a href="https://osv.dev" rel="noreferrer">osv.dev</a>. A problem listed for the old version and not for the new one counts as fixed. Known malware is listed there too.</p>
+          </div>
+          <div class="show">
+            <p class="kicker plain">In this update</p>
+            <dl class="figs">
+              <div><dt>fixed</dt><dd class="fig">{advisories.fixed.length}</dd></div>
+              <div><dt>still there</dt><dd class="fig">{advisories.remaining.length}</dd></div>
+              <div><dt>added</dt><dd class="fig">{advisories.introduced.length}</dd></div>
+            </dl>
+            <p class="here"><b>{fixed.severity}</b> {fixed.summary}. <a href={`https://osv.dev/vulnerability/${fixed.id}`} rel="noreferrer"><code>{fixed.id}</code></a></p>
+            <p class="soft">This problem was listed 23 days after the fix. Version 0.1 can say NOW only once a problem is listed. <a href="/research">See how late the listings are</a></p>
+          </div>
+        </li>
+
+        <li id="answer" class="wide">
+          <div class="say">
+            <p class="n num" aria-hidden="true">6</p>
+            <h2>Pick one answer, in a fixed order.</h2>
+            <p>The questions are asked from the top. The first one that is true decides. There are {VERDICTS.length} answers, and never a score.</p>
+          </div>
+          <div class="show">
+            <p class="kicker plain">The four answers</p>
+            <ul class="legend">{VERDICTS.map(v => <li><span class="verdict"><Flag of={v} />{v}</span><span class="soft">{FLAGS[v].do}</span></li>)}</ul>
+          </div>
+          <div class="full">
+            <ol class="ladder" aria-label="The order of decisions">
+              <li>
+                <p class="q"><span class="num" aria-hidden="true">1</span>Is the version known malware, or is there any warning sign?</p>
+                <p class="then"><span class="yes">Yes</span><span class="verdict"><Flag of="WAIT" />WAIT</span><span class="soft">This wins even if a security fix is included.</span></p>
+                <p class="path">This update: no</p>
+              </li>
+              <li>
+                <p class="q"><span class="num" aria-hidden="true">2</span>Could a changed file not be read?</p>
+                <p class="then"><span class="yes">Yes</span><span class="verdict"><Flag of="UNSURE" />UNSURE</span><span class="soft">A changed .jsx, .tsx, .vue or .svelte file cannot be read yet.</span></p>
+                <p class="path">This update: no</p>
+              </li>
+              <li class="hit">
+                <p class="q"><span class="num" aria-hidden="true">3</span>Is a published security problem fixed, and did no warning sign or open note come along?</p>
+                <p class="then"><span class="yes">Yes</span><span class="verdict"><Flag of="NOW" />NOW</span><span class="soft">Other code changes may be included. If an open note did come along, the answer is UNSURE and the fix is still named.</span></p>
+                <p class="path">This update: yes. The check stops here.</p>
+              </li>
+              <li>
+                <p class="q"><span class="num" aria-hidden="true">4</span>Has no code that runs changed, and no other file or package.json field that could matter?</p>
+                <p class="then"><span class="yes">Yes</span><span class="verdict"><Flag of="ROUTINE" />ROUTINE</span><span class="soft">Only things like the version number, comments, types or documents changed.</span></p>
+              </li>
+              <li>
+                <p class="q"><span class="num" aria-hidden="true">5</span>Anything else: something changed, without warning signs.</p>
+                <p class="then"><span class="yes">Then</span><span class="verdict"><Flag of="UNSURE" />UNSURE</span><span class="soft">It shows what changed. It cannot tell what the change is for.</span></p>
+              </li>
+            </ol>
+            <div class="scroll"><table class="signals"><caption>Each answer is a real signal flag</caption><thead><tr><th scope="col">Answer</th><th scope="col">Flag</th><th scope="col">What it means here</th></tr></thead><tbody>
+              {VERDICTS.map(v => <tr><th scope="row"><span class="verdict"><Flag of={v} />{v}</span></th><td>{FLAGS[v].letter}, {FLAGS[v].code}</td><td>{FLAGS[v].means}</td></tr>)}
+            </tbody></table></div>
+          </div>
+        </li>
+      </ol>
+
+      <section class="ledger" id="failure">
+        <h2>A failed lookup is never good news.</h2>
+        <div>
+          <p>If osv.dev cannot be reached, the result says so under “What this answer does not cover”.</p>
+          <p>If a download is damaged, there is no answer at all.</p>
+        </div>
+      </section>
+      <section class="ledger" id="engine">
+        <h2>One engine, in the browser and in the terminal.</h2>
+        <div>
+          <p>This site runs the same engine as the <a href="/docs#command-line">command-line tool</a>.</p>
+          <p>One difference: Node.js can remove TypeScript types by itself and browsers cannot. So a package that ships changed TypeScript source gets UNSURE here, and may get a fuller answer on the command line.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</Page>
+<style>
+  .ticket { padding-left: 1.5rem; border-left: 3px solid var(--flag-yellow); }
+  .pkg { margin-top: .6rem; font-size: 1.35rem; font-weight: 600; } .pkg code { font-size: 1em; }
+  .vers { display: flex; align-items: center; gap: .8rem; margin: .15rem 0 .9rem; font-size: 1.6rem; font-weight: 760; font-stretch: 112%; letter-spacing: -.03em; } .vers i { width: 2.25rem; height: 2px; background: var(--flag-yellow); }
+  .ticket .soft { max-width: 36ch; }
+
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .steps > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.75rem clamp(2rem, 4vw, 3.5rem); padding-block: 0 clamp(3rem, 6vw, 4.5rem); }
+  .steps > li + li { padding-top: clamp(2.5rem, 5vw, 3.5rem); border-top: 1px solid var(--line); }
+  .n { font-size: 1rem; font-weight: 700; color: #0c1016; background: var(--flag-yellow); width: 1.9rem; height: 1.9rem; display: grid; place-items: center; margin-bottom: 1.1rem; }
+  .say h2 { font-size: clamp(1.5rem, 2.5vw, 2rem); max-width: 17ch; } .say p:not(.n) { margin-top: .9rem; color: #d5dbe3; max-width: 46ch; }
+  .show { padding-top: 1rem; border-top: 2px solid var(--line-strong); align-self: start; margin-top: 3rem; }
+  .show > * + * { margin-top: .9rem; }
+  .rows, .gone-list, .legend { list-style: none; margin: 0; padding: 0; } .rows { margin-top: .5rem; } .rows li { padding: .6rem 0 .6rem 1.4rem; border-bottom: 1px solid var(--line); position: relative; }
+  .rows li::before { content: ''; position: absolute; left: 0; top: 1.05rem; width: .7rem; height: .7rem; background: var(--stop); }
+  .here b { display: block; font-size: .8rem; font-weight: 680; letter-spacing: .09em; text-transform: uppercase; color: var(--soft); margin-bottom: .2rem; }
+  .gone-list { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin-top: .6rem; } .gone-list li { color: var(--soft); text-decoration: line-through; text-decoration-color: var(--quiet); }
+  .struck { padding: .55rem .8rem; background: var(--gone-bg); color: var(--gone); } .struck code { text-decoration: line-through; }
+  .figs { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin: .5rem 0 0; } .figs div { display: flex; flex-direction: column-reverse; } .figs dt { color: var(--soft); font-size: .92rem; margin-top: .35rem; } .figs dd { margin: 0; font-size: clamp(2.2rem, 3.6vw, 3rem); } .figs dt { max-width: 9ch; line-height: 1.3; } .figs small { font-size: .38em; font-weight: 600; font-stretch: 100%; letter-spacing: 0; color: var(--soft); }
+  .full { grid-column: 1 / -1; min-width: 0; } .where { color: var(--soft); margin-bottom: .5rem; font-size: .9rem; } .cap { margin-top: .7rem; max-width: 70ch; }
+  .legend li { display: grid; grid-template-columns: 8.2rem minmax(0, 1fr); align-items: center; gap: .5rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+
+  /* The order of decisions: one line down the left, a stop on it for every question. */
+  .ladder { list-style: none; margin: 0; padding: 0; }
+  .ladder > li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem clamp(2rem, 4vw, 3.5rem); padding: 1.2rem 0 1.2rem 3rem; border-top: 1px solid var(--line); }
+  .ladder > li::before { content: ''; position: absolute; left: .9rem; top: 0; bottom: 0; width: 2px; background: var(--line-strong); }
+  .ladder > li:first-child::before { top: 1.6rem; } .ladder > li:last-child::before { bottom: calc(100% - 1.6rem); } .ladder > li:last-child { border-bottom: 1px solid var(--line); }
+  .q { font-weight: 620; font-size: 1.08rem; line-height: 1.4; max-width: 34ch; }
+  .q .num { position: absolute; left: 0; top: 1.05rem; z-index: 1; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; background: var(--ink); border: 2px solid var(--line-strong); font-size: .9rem; font-weight: 700; }
+  .then { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); align-items: center; gap: .3rem .5rem; } .then .soft { grid-column: 2; } .yes { color: var(--soft); font-size: .92rem; }
+  .then .verdict { font-size: 1.15rem; font-stretch: 112%; } .then .verdict :global(.flag) { width: 2.4rem; }
+  .path { grid-column: 1 / -1; color: var(--soft); font-size: .92rem; }
+  /* The path this update took is drawn in yellow, and ends at its answer. */
+  .ladder > li:nth-child(-n + 2)::before { background: var(--flag-yellow); } .ladder > li.hit::before { background: linear-gradient(var(--flag-yellow), var(--flag-yellow)) top / 100% 1.6rem no-repeat, var(--line-strong); }
+  .ladder > li:nth-child(-n + 3) .q .num { border-color: var(--flag-yellow); } .hit .q .num { background: var(--flag-yellow); color: #0c1016; } .hit .path { color: var(--text); font-weight: 620; }
+  .signals { margin-top: 2.5rem; } caption { text-align: left; font-weight: 680; font-size: 1.1rem; padding-bottom: .6rem; } .signals td { min-width: 9rem; color: var(--soft); } .signals td:nth-child(2) { color: var(--text); white-space: nowrap; }
+
+  @media (max-width: 62rem) { .steps > li { grid-template-columns: minmax(0, 1fr); } .show { margin-top: 0; } }
+  @media (max-width: 40rem) { .ladder > li { grid-template-columns: minmax(0, 1fr); } .ticket { padding-left: 1rem; } }
+</style>

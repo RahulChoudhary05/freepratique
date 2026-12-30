@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="FreePratique">
+  <style>.new{fill:#0c1016}@media (prefers-color-scheme:dark){.new{fill:#f2f4f6}}</style>
+  <!-- the yellow Q flag, drawn as the letter Q: the release you already have -->
+  <path fill="#ffcd00" d="M6 6h30v21h-9V15H15v12h12v9H6Z"/>
+  <!-- the piece that is new, kept apart so it can be inspected -->
+  <path class="new" d="M30 30h12v12H30z"/>
+</svg>

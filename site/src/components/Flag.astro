@@ -1,0 +1,9 @@
+---
+import type { Verdict } from '../../../src/index.ts';
+import { CLOTH } from '../flags.ts';
+interface Props { of: Verdict; fill?: boolean; class?: string }
+const { of, fill = false, class: cls } = Astro.props;
+---
+<svg class:list={['flag', cls]} viewBox="0 0 12 10" preserveAspectRatio={fill ? 'none' : 'xMidYMid meet'} shape-rendering="crispEdges" aria-hidden="true">
+  {CLOTH[of].map(([x, y, width, height, f]) => <rect {x} {y} {width} {height} style={`fill:${f}`} />)}
+</svg>

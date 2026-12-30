@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://freepratique.pages.dev/sitemap-index.xml

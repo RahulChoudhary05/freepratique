@@ -1,0 +1,302 @@
+[
+ {
+  "name": "@convex-dev/auth",
+  "to": "0.0.95",
+  "advisory": "GHSA-c3rg-jwq9-3233"
+ },
+ {
+  "name": "git-diff",
+  "to": "2.0.7",
+  "advisory": "GHSA-6wfj-92cw-88vg"
+ },
+ {
+  "name": "@better-auth/drizzle-adapter",
+  "to": "1.7.7",
+  "advisory": "GHSA-44jh-23m7-hpcf"
+ },
+ {
+  "name": "@anthropic-ai/claude-code",
+  "to": "2.1.179",
+  "advisory": "GHSA-pq7j-f95f-qfcv"
+ },
+ {
+  "name": "terser",
+  "to": "4.8.2",
+  "advisory": "GHSA-6jpm-p5cq-9q44"
+ },
+ {
+  "name": "@theia/terminal",
+  "to": "1.73.0",
+  "advisory": "GHSA-78g8-vm3p-97c6"
+ },
+ {
+  "name": "compression",
+  "to": "1.8.2",
+  "advisory": "GHSA-vc2v-76pw-4v95"
+ },
+ {
+  "name": "semver",
+  "to": "5.7.3",
+  "advisory": "GHSA-rfgr-cjwv-66j6"
+ },
+ {
+  "name": "@modelcontextprotocol/client",
+  "to": "2.3.0",
+  "advisory": "GHSA-6prh-2h8m-c8cw"
+ },
+ {
+  "name": "code-review-mcp-server",
+  "to": "1.5.3",
+  "advisory": "GHSA-jq3q-62jc-fqq9"
+ },
+ {
+  "name": "@mobilenext/mobile-mcp",
+  "to": "0.0.51",
+  "advisory": "GHSA-7fcv-4hr6-54fw"
+ },
+ {
+  "name": "@vitest/ui",
+  "to": "5.0.5",
+  "advisory": "GHSA-p458-7748-mcp3"
+ },
+ {
+  "name": "probe-image-size",
+  "to": "7.4.0",
+  "advisory": "GHSA-gjj5-9665-rwrc"
+ },
+ {
+  "name": "@microsoft/aspire-cli-osx-x64",
+  "to": "13.6.5",
+  "advisory": "GHSA-q6jf-24jf-m3cg"
+ },
+ {
+  "name": "@sentry/nextjs",
+  "to": "9.47.2",
+  "advisory": "GHSA-mchm-gjx6-7h55"
+ },
+ {
+  "name": "@storybook/addon-vitest",
+  "to": "9.1.21",
+  "advisory": "GHSA-px85-f4q5-jh77"
+ },
+ {
+  "name": "ws",
+  "to": "5.2.8",
+  "advisory": "GHSA-37g9-w4hg-h9qr"
+ },
+ {
+  "name": "react-router",
+  "to": "7.18.3",
+  "advisory": "GHSA-x8j4-g9rr-8j87"
+ },
+ {
+  "name": "@backstage/plugin-techdocs-node",
+  "to": "1.14.7",
+  "advisory": "GHSA-q38j-6vcm-2f5m"
+ },
+ {
+  "name": "storyblok-backup",
+  "to": "0.7.1",
+  "advisory": "GHSA-vcx7-pfrh-mcfg"
+ },
+ {
+  "name": "tinymce",
+  "to": "8.9.3",
+  "advisory": "GHSA-mf2p-h6hf-fcwm"
+ },
+ {
+  "name": "@vaadin/icon",
+  "to": "24.4.22",
+  "advisory": "GHSA-4j9p-q6f9-vmwg"
+ },
+ {
+  "name": "@sveltejs/adapter-static",
+  "to": "4.0.1",
+  "advisory": "GHSA-jf9x-2fg2-hx4w"
+ },
+ {
+  "name": "@backstage/plugin-scaffolder-backend-module-gitlab",
+  "to": "0.11.10",
+  "advisory": "GHSA-29gx-h2m3-xw44"
+ },
+ {
+  "name": "@payloadcms/db-postgres",
+  "to": "3.73.0",
+  "advisory": "GHSA-pj7x-6wpf-pgvp"
+ },
+ {
+  "name": "terriajs-server",
+  "to": "5.0.0-alpha.2",
+  "advisory": "GHSA-r86g-382c-jjp2"
+ },
+ {
+  "name": "directus",
+  "to": "12.3.1",
+  "advisory": "GHSA-7h45-q5jx-7r87"
+ },
+ {
+  "name": "mariadb",
+  "to": "3.2.5",
+  "advisory": "GHSA-r3rv-jm3r-62q2"
+ },
+ {
+  "name": "@openclaw/msteams",
+  "to": "2026.8.1",
+  "advisory": "GHSA-g7fw-3gjp-g5hf"
+ },
+ {
+  "name": "@intlify/shared",
+  "to": "11.4.14",
+  "advisory": "GHSA-83rm-6c8r-g728"
+ },
+ {
+  "name": "@vaadin/charts",
+  "to": "23.6.5",
+  "advisory": "GHSA-gwfx-7pfc-xg68"
+ },
+ {
+  "name": "@vitest/mocker",
+  "to": "4.1.12",
+  "advisory": "GHSA-qxg6-89mg-rqv8"
+ },
+ {
+  "name": "@opena2a/aim-sdk",
+  "to": "1.0.3",
+  "advisory": "GHSA-m735-6r63-9h7q"
+ },
+ {
+  "name": "ckeditor5",
+  "to": "47.7.4",
+  "advisory": "GHSA-v6mg-96c6-gmpq"
+ },
+ {
+  "name": "filecoin-pin",
+  "to": "1.1.1",
+  "advisory": "GHSA-m5ph-mmg5-6w5h"
+ },
+ {
+  "name": "axios",
+  "to": "0.36.0",
+  "advisory": "GHSA-26pv-57r2-4g6r"
+ },
+ {
+  "name": "@libp2p/crypto",
+  "to": "5.1.22",
+  "advisory": "GHSA-rvfr-cqwq-rc4j"
+ },
+ {
+  "name": "graphql-scalars",
+  "to": "2.0.1",
+  "advisory": "GHSA-x8rm-f576-gq67"
+ },
+ {
+  "name": "altair-koa-middleware",
+  "to": "8.5.8",
+  "advisory": "GHSA-752m-7p75-49gf"
+ },
+ {
+  "name": "@tanstack/vue-start",
+  "to": "1.168.56",
+  "advisory": "GHSA-qx66-fv34-fjm8"
+ },
+ {
+  "name": "react-server-dom-turbopack",
+  "to": "19.0.9",
+  "advisory": "GHSA-xqc2-xf4c-x3h3"
+ },
+ {
+  "name": "@frontmcp/auth",
+  "to": "1.5.4",
+  "advisory": "GHSA-hvvp-67p3-j379"
+ },
+ {
+  "name": "@modelcontextprotocol/server",
+  "to": "2.3.0",
+  "advisory": "GHSA-jm63-cq47-j5jp"
+ },
+ {
+  "name": "@backstage/plugin-scaffolder-backend-module-bitbucket-server",
+  "to": "0.2.25",
+  "advisory": "GHSA-29gx-h2m3-xw44"
+ },
+ {
+  "name": "@tinacms/app",
+  "to": "2.5.14",
+  "advisory": "GHSA-x34j-47hf-4xg7"
+ },
+ {
+  "name": "hono",
+  "to": "4.13.7",
+  "advisory": "GHSA-hxh3-vqpv-xpqv"
+ },
+ {
+  "name": "@payloadcms/db-vercel-postgres",
+  "to": "3.73.0",
+  "advisory": "GHSA-pj7x-6wpf-pgvp"
+ },
+ {
+  "name": "mongoose",
+  "to": "6.13.12",
+  "advisory": "GHSA-wr5m-5jph-8m96"
+ },
+ {
+  "name": "@connorbritain/mssql-mcp-core",
+  "to": "0.6.0",
+  "advisory": "GHSA-2m9m-6cr5-9x25"
+ },
+ {
+  "name": "@sd-jwt/core",
+  "to": "0.20.0",
+  "advisory": "GHSA-f9j6-8p6x-r9j6"
+ },
+ {
+  "name": "css-what",
+  "to": "8.1.0",
+  "advisory": "GHSA-4x64-245j-54h4"
+ },
+ {
+  "name": "better-auth",
+  "to": "1.7.7",
+  "advisory": "GHSA-44jh-23m7-hpcf"
+ },
+ {
+  "name": "openlore",
+  "to": "2.1.8",
+  "advisory": "GHSA-5j8x-q7q6-58j5"
+ },
+ {
+  "name": "@capacitor/android",
+  "to": "6.2.2",
+  "advisory": "GHSA-rvm3-566m-v7fv"
+ },
+ {
+  "name": "@microsoft/aspire-cli-osx-arm64",
+  "to": "13.6.5",
+  "advisory": "GHSA-q6jf-24jf-m3cg"
+ },
+ {
+  "name": "@saulx/utils",
+  "to": "6.7.3",
+  "advisory": "GHSA-h939-v5pf-p5xq"
+ },
+ {
+  "name": "postal-mime",
+  "to": "4.0.8",
+  "advisory": "GHSA-f2hq-32vh-53cc"
+ },
+ {
+  "name": "@backstage/plugin-search-backend-module-elasticsearch",
+  "to": "1.8.7",
+  "advisory": "GHSA-9325-vq29-gp3v"
+ },
+ {
+  "name": "tapflow",
+  "to": "0.27.1",
+  "advisory": "GHSA-9q7f-p82q-6r7x"
+ },
+ {
+  "name": "react-server-dom-parcel",
+  "to": "19.1.10",
+  "advisory": "GHSA-xqc2-xf4c-x3h3"
+ }
+]

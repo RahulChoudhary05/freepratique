@@ -1,0 +1,184 @@
+---
+import { ORDINARY } from '../measured.ts';
+import { author } from '../author.ts';
+import Diff from '../components/Diff.astro';
+import Flag from '../components/Flag.astro';
+import data from '../data/sentry.json';
+import { FLAGS, VERDICTS } from '../flags.ts';
+import Base from '../layouts/Base.astro';
+const change = data.changes.find(c => c.type === 'changed' && c.places[0]!.file.includes('/esm/'))!;
+const helper = data.changes.find(c => c.name === 'isSentryTunnelRequest' && c.type === 'added')!;
+const cut = (s: string) => s.split('\n').filter(l => /startsWith|isSentryTunnelRequest\(|url\.pathname !==/.test(l)).map(l => l.trim()).join('\n');
+// The hero shows one real check. Every word of it comes from the saved run in src/data/sentry.json.
+const pick = (s: string, has: string, mark: string) => { const l = s.split('\n').find(x => x.includes(has))!.trim(), i = l.indexOf(mark); return [l.slice(0, i), mark, l.slice(i + mark.length)] as const; };
+const was = pick(change.before!, 'startsWith', 'startsWith'), now = pick(helper.after!, 'url.pathname !==', '!==');
+const fixed = data.advisories.fixed[0]!;
+const signs = [
+  ['Can run during install', 'A new or changed install script, or a new native build file. npm 12 blocks these unless you allow them, older versions do not', '"postinstall": "node setup.js"'],
+  ['Brings in a stranger', 'A new dependency first published under 30 days earlier, or one from outside npm', '"plain-crypto-js": "^4.2.1"'],
+  ['Starts programs or uses the network', 'Only when the old version could not', "require('child_process')"],
+  ['Runs text as code', 'Including globals spelled out in pieces to hide them', "globalThis['ev' + 'al'](x)"],
+  ['Reads your keys and gains a way to send them', 'Tokens, .npmrc, SSH and cloud credentials', 'process.env.NPM_TOKEN'],
+  ['Loses its build record', 'The old version was published with public provenance and the new one was not', 'dist.attestations'],
+];
+const faq = [
+  ['How is this different from npm audit?', 'npm audit tells you about security problems listed in GitHub’s database. FreePratique reads the code of the update itself, so it can show a new install script or network call on the first day. It also looks up published problems, so you see both together.'],
+  ['Does it run the package?', 'No. Both versions are downloaded into memory, checked against the hash npm published, and read as text. The packages are never installed, saved to disk or run. The result, with the lines that changed, is kept in your own browser so that you can open it again.'],
+  ['Does it use AI?', 'Not in version 0.1. Every answer comes from fixed rules you can read. An AI step that looks for quiet security fixes is planned, and it will be able to raise an alarm but never to clear one.'],
+  ['Does WAIT mean the update is malware?', `No. It means the update gained an ability worth a look. In our test, ${ORDINARY.wait} of ${ORDINARY.total} ordinary releases got WAIT, and all of them were harmless projects. Known malware is named as malware.`],
+  ['What does it cost?', 'Nothing. The check runs in your browser and talks to two free public services, npm and osv.dev.'],
+];
+---
+<Base title="FreePratique: read an npm update before it runs" description="Compare two versions of any npm package and see what really changed: new abilities, install scripts, security fixes and the lines that prove it. Free."
+  schema={[{ '@type': 'WebSite', name: 'FreePratique', alternateName: ['Free Pratique npm', 'freepratique.pages.dev'], url: 'https://freepratique.pages.dev/', publisher: author }, { '@type': 'SoftwareApplication', name: 'FreePratique', applicationCategory: 'DeveloperApplication', operatingSystem: 'Any', url: 'https://freepratique.pages.dev/', softwareVersion: '0.1.0', author, downloadUrl: 'https://www.npmjs.com/package/freepratique', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }, { '@type': 'FAQPage', mainEntity: faq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) }]}>
+  <section class="hero wrap">
+    <h1>Read the update before it runs.</h1>
+    <p class="lead">Every npm update is code from a stranger. FreePratique compares it with the version before it, or any version you choose, and gives one of four answers, with the lines that prove it.</p>
+    <form action="/check" role="search">
+      <label for="p">npm package</label>
+      <input class="field" id="p" name="p" required placeholder="axios" autocomplete="off" autocapitalize="none" spellcheck="false" pattern="(@[A-Za-z0-9~_\-][A-Za-z0-9._~\-]*\/)?[A-Za-z0-9~_\-][A-Za-z0-9._~\-]*" title="A package name, such as axios or @sentry/nextjs" />
+      <button class="btn main">Check latest update</button>
+    </form>
+    <div class="eg">
+      <p class="cap"><span class="sr">Example from a real check: in {data.name} {data.from} to {data.to}, a test that used {was[1]} became an exact match, and the answer is {data.verdict}. {data.reasons[0]} </span><span aria-hidden="true">A real check<b>{data.name}</b><span class="num">{data.from} → {data.to}</span></span><a href={`/check?p=${data.name}&from=${data.from}&to=${data.to}`}>Open this check</a></p>
+      <div class="read" aria-hidden="true">
+        <p class="gone"><span class="num">{data.from}</span><code>{was[0]}<b>{was[1]}</b>{was[2]}</code></p>
+        <p class="new"><span class="num">{data.to}</span><code>{now[0]}<b>{now[1]}</b>{now[2]}</code></p>
+        <p class="sum"><span>{data.stats.codeFilesChanged} of {data.stats.codeFiles} code files changed</span><span>{data.changes.length} separate changes</span><span>Fixes <code>{fixed.id}</code>, {fixed.severity}</span></p>
+      </div>
+      <div class="ans" aria-hidden="true">
+        <p class="up"><span class="mast"><Flag of={data.verdict as 'NOW'} /></span><b>{data.verdict}</b></p>
+        <p class="why">{data.reasons[0]}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="flags" aria-label="The four answers">
+    {VERDICTS.map((v, i) => (
+      <div style={`--i:${i}`}>
+        <div class="cloth"><Flag of={v} fill /></div>
+        <h2>{v}</h2>
+        <p>{FLAGS[v].means}</p>
+        <p class="do">{FLAGS[v].do}</p>
+      </div>
+    ))}
+  </section>
+
+  <section class="wrap case">
+    <p class="kicker">A real case</p>
+    <h2>A critical fix took 23 days to reach npm audit.</h2>
+    <p class="lead">On 29 September 2026, <code>@sentry/nextjs</code> 9.47.2 closed a hole for users of version 9. It let requests skip middleware, which is where many apps check who is logged in. Sentry had posted an advisory on its own GitHub page on 24 September, but GitHub’s Advisory Database, which npm audit reads, listed it only on 22 October. GitHub rates it critical, Sentry moderate. Apps were at risk if they were built with webpack, used the <code>tunnelRoute</code> option with a matching route, and relied on middleware alone.</p>
+    <div class="line" role="img" aria-label="Fix published 29 September, listed in GitHub’s database 22 October, 23 days apart">
+      <div><b>29 Sep</b><span>Fix published on npm. Anyone can read it.</span></div><i><span>23 days without a word from npm audit</span></i><div><b>22 Oct</b><span>Listed in GitHub’s database as critical.</span></div>
+    </div>
+    <div class="proof">
+      <div>
+        <h3>What the code said on day one</h3>
+        <p>The old check trusted any address that <em>started with</em> the tunnel path, so <code>/tunnel-anything</code> was let through too. The new one wants an exact match.</p>
+        <p class="soft">These lines come from a real FreePratique run on the two versions.</p>
+        <p class="links"><a href="/check?p=@sentry/nextjs&from=9.47.1&to=9.47.2">Open the full result</a><a href="/how-it-works">Follow this update through all six steps</a></p>
+      </div>
+      <Diff before={cut(change.before!)} after={`${cut(change.after!)}\n${cut(helper.after!)}`} label="Changed lines in @sentry/nextjs" />
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="head">
+        <div><p class="kicker">Warning signs</p><h2>What makes it say <span class="verdict"><Flag of="WAIT" />WAIT</span></h2></div>
+        <p class="lead">An ability only counts when the old version did not have it. That is why few ordinary updates get WAIT: {ORDINARY.wait} of {ORDINARY.total} in our test.</p>
+      </div>
+      <dl class="signs">{signs.map(([a, b, c]) => <div><dt>{a}</dt><dd>{b}</dd><dd class="eg"><code>{c}</code></dd></div>)}</dl>
+      <p><a href="/rules">Read every rule, with a quick filter</a></p>
+    </div>
+  </section>
+
+  <section class="wrap limits">
+    <div class="head">
+      <div><p class="kicker">Honest limits</p><h2>What it cannot do yet</h2></div>
+      <p class="lead">In a test on {ORDINARY.total} ordinary releases, most answers were UNSURE.</p>
+    </div>
+    <dl class="tally">{([['UNSURE', ORDINARY.unsure], ['ROUTINE', ORDINARY.routine], ['WAIT', ORDINARY.wait]] as const).map(([v, n]) => <div><dt><span class="verdict"><Flag of={v} />{v}</span></dt><dd class="fig num">{n}<small> of {ORDINARY.total}</small></dd></div>)}</dl>
+    <div class="two">
+      <p>When code changes, version 0.1 can show you exactly what changed, but it cannot tell you what the change is for.</p>
+      <p>Spotting a fix like the one above from its code, on day one, is the next step. Today it says NOW only once the problem is listed on osv.dev.</p>
+    </div>
+    <p><a href="/research">See the measurements and their limits</a></p>
+  </section>
+
+  <section class="wrap name">
+    <div class="q"><Flag of="ROUTINE" /></div>
+    <div>
+      <p class="kicker">The name</p>
+      <h2>Why the odd name?</h2>
+      <p>A ship arriving from abroad raises a plain yellow flag. In the International Code of Signals it means <q>My vessel is healthy and I request free pratique</q>: permission to enter port after a health check.</p>
+      <p>Your project is the port. The other three answers use real signal flags too: the Blue Peter for a ship about to sail, <q>Stop</q>, and <q>I wish to communicate with you</q>.</p>
+    </div>
+  </section>
+
+  <section class="wrap faq">
+    <div><p class="kicker">Questions</p><h2>Asked often</h2><p class="soft">More detail is in the <a href="/docs">docs</a> and on the <a href="/privacy">privacy page</a>.</p></div>
+    <div>{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </section>
+
+  <section class="last">
+    <div class="wrap">
+      <h2>Check one you installed this week.</h2>
+      <p><a class="btn main" href="/check">Check an update</a> <a class="btn" href="/check?new=manifest">Check a package.json</a></p>
+    </div>
+  </section>
+</Base>
+<style>
+  /* The hero is one sheet on two columns: what you read on the left, what you do or get on the right.
+     Headline and lead, then the field and its button, then a real check: the two lines under the field, the answer under the button. */
+  .hero { --side: 18.5rem; --gap: clamp(1.5rem, 3vw, 2.5rem); display: grid; grid-template-columns: minmax(0, 1fr) var(--side); column-gap: var(--gap); align-items: end; padding-block: clamp(1.5rem, 4.5vh, 3.25rem) clamp(1.5rem, 3.5vh, 2.5rem); }
+  .hero h1 { font-size: clamp(2.9rem, calc(9.9vw - 2.2rem), 6.1rem); font-weight: 800; font-stretch: 116%; line-height: .94; letter-spacing: -.045em; }
+  .hero .lead { font-size: 1.06rem; line-height: 1.5; padding-bottom: .35rem; }
+  form, .eg { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) var(--side); column-gap: var(--gap); }
+  form { margin-top: clamp(1.1rem, 3.4vh, 2.25rem); padding-top: .8rem; border-top: 2px solid var(--text); }
+  form label { grid-column: 1 / -1; font-weight: 600; margin-bottom: .4rem; } form .field, form .btn { min-height: 3.5rem; } form .field { font-size: 1.15rem; padding-inline: 1rem; } form .btn { font-size: 1.05rem; }
+  .eg { margin-top: 1.1rem; padding-top: .8rem; border-top: 1px solid var(--line); align-items: start; }
+  .cap { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1.5rem; margin-bottom: .6rem; font-size: .92rem; color: var(--soft); } .cap > span { display: flex; flex-wrap: wrap; gap: .2rem .9rem; } .cap b { color: var(--text); font-weight: 650; } .cap a { margin-left: auto; color: var(--text); font-weight: 600; }
+  .read p:not(.sum) { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); align-items: baseline; padding: .5rem .9rem; font: 400 clamp(.8rem, 1.2vw, 1.02rem)/1.5 var(--mono); } .read code { font-size: inherit; white-space: pre-wrap; } .read .num { font-size: .85em; opacity: .8; }
+  .read .gone { background: var(--gone-bg); color: var(--gone); } .read .new { background: var(--new-bg); color: var(--new); }
+  .read b { font-weight: 700; color: var(--text); box-shadow: 0 2px 0 currentColor; }
+  .up { display: flex; align-items: center; gap: .9rem; } .up b { font-size: 2.5rem; font-weight: 800; font-stretch: 116%; letter-spacing: -.03em; line-height: 1; }
+  .mast { flex: none; width: 4.2rem; overflow: hidden; } .mast :global(svg) { width: 100%; }
+  .why { margin-top: .55rem; font-size: .95rem; line-height: 1.4; } .read .sum { display: flex; flex-wrap: wrap; gap: .15rem 1.75rem; margin-top: .6rem; font-size: .88rem; color: var(--soft); }
+  /* The one moving moment, once: the new line is laid beside the old one, the changed word is marked, the flag goes up. Without it the sheet is simply complete. */
+  @media (prefers-reduced-motion: no-preference) {
+    .read .new { animation: lay .55s var(--ease) .45s backwards; } .read b { animation: found .3s 1s backwards; }
+    .mast :global(svg) { animation: hoist .8s var(--ease) 1.25s backwards; } .up b, .why, .sum { animation: said .35s 1.55s backwards; }
+  }
+  @keyframes lay { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes found { from { opacity: .55; } }
+  @keyframes said { from { opacity: 0; } }
+  .flags { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 clamp(.5rem, 1vw, 1rem); border-bottom: 1px solid var(--line); }
+  .flags > div { padding-bottom: 2rem; } 
+  .cloth { height: clamp(8rem, 15vw, 14rem); overflow: hidden; } .cloth :global(svg) { width: 100%; height: 100%; animation: hoist .9s var(--ease) calc(var(--i) * 90ms + 80ms) backwards; }
+  @keyframes hoist { from { transform: translateY(100%); } }
+  .flags h2, .flags p { padding-inline: clamp(1rem, 1.7vw, 1.5rem) .5rem; } .flags h2 { margin-top: 1.4rem; font-size: clamp(1.4rem, 2.7vw, 2.4rem); font-weight: 800; font-stretch: 116%; } .flags p { margin-top: .6rem; color: var(--soft); max-width: 38ch; } .flags .do { color: var(--text); font-weight: 600; }
+  .case, .limits, .name, .faq { padding-block: clamp(4rem, 8vw, 7rem); } .kicker + h2 { margin-top: .9rem; }
+  .case h2 { max-width: 19ch; font-size: clamp(2rem, 4.6vw, 3.6rem); } .case .lead { margin-top: 1.5rem; max-width: 64ch; }
+  .line { display: grid; grid-template-columns: auto 1fr auto; gap: 1.25rem; align-items: start; margin: 3.25rem 0; padding-block: 1.75rem 2.25rem; border-block: 1px solid var(--line); } .line b, .line div span { display: block; } .line b { font-size: clamp(1.5rem, 2.6vw, 2.1rem); font-weight: 760; font-stretch: 112%; letter-spacing: -.03em; line-height: 1.1; } .line div span { margin-top: .3rem; color: var(--soft); max-width: 22ch; } .line i { position: relative; height: .7rem; margin-top: .75rem; background: repeating-linear-gradient(90deg, var(--flag-yellow) 0 calc(100% / 23 - 3px), transparent 0 calc(100% / 23)); font-style: normal; } .line i span { position: absolute; top: 1.35rem; left: 0; font-weight: 640; }
+  .proof { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2rem 3.5rem; align-items: center; } .proof p { margin-top: .9rem; } .links { display: flex; flex-direction: column; align-items: flex-start; gap: .55rem; }
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem 3.5rem; align-items: end; } .head .lead { max-width: 46ch; }
+  .head h2 { display: flex; flex-wrap: wrap; align-items: center; gap: .2em .45em; } .head h2 .verdict { font-weight: inherit; } .head h2 .verdict :global(.flag) { width: 1.25em; }
+  .band { background: var(--deck); border-block: 1px solid var(--line); padding-block: clamp(4rem, 8vw, 6.5rem); }
+  dl { margin: 0; } .signs { margin: 2.5rem 0 2rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3.5rem; border-top: 2px solid var(--text); }
+  .signs div { padding: 1.25rem 0 1.35rem; border-bottom: 1px solid var(--line); } .signs dt { font-weight: 680; font-size: 1.15rem; line-height: 1.3; } dd { margin: 0; } .signs dd { margin-top: .3rem; color: var(--soft); } .signs .eg { margin-top: .7rem; } .signs code { color: var(--text); }
+  .tally { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 3.5rem; margin: 2.75rem 0; border-top: 2px solid var(--text); } .tally div { padding: 1.25rem 0 1.5rem; border-bottom: 1px solid var(--line); } .tally dd { margin-top: .9rem; font-size: clamp(3rem, 7vw, 5.5rem); } .tally small { font-size: .26em; font-weight: 600; font-stretch: 100%; letter-spacing: 0; color: var(--soft); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem 3.5rem; margin-bottom: 1.5rem; } .two p { font-size: 1.12rem; max-width: 52ch; color: #d5dbe3; }
+  .name { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2rem 3.5rem; align-items: center; border-top: 1px solid var(--line); } .name p:not(.kicker) { margin-top: 1rem; max-width: 60ch; font-size: 1.08rem; color: #d5dbe3; } .q :global(svg) { width: min(100%, 20rem); }
+  .faq { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1.75rem 3.5rem; border-top: 1px solid var(--line); } .faq .soft { margin-top: 1rem; max-width: 30ch; }
+  details { border-bottom: 1px solid var(--line); } details:first-child { border-top: 1px solid var(--line); } summary { display: flex; justify-content: space-between; gap: 1rem; padding: 1.1rem 0; font-weight: 640; font-size: 1.1rem; cursor: pointer; list-style: none; } summary::-webkit-details-marker { display: none; } summary::after { content: ''; flex: none; width: .6rem; height: .6rem; margin: .4rem .3rem 0 0; border: solid var(--soft); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s var(--ease); } details[open] summary::after { transform: translateY(.3rem) rotate(225deg); } summary:hover { color: var(--flag-yellow); } details p { padding-bottom: 1.35rem; color: var(--soft); max-width: 64ch; }
+  .last { border-top: 1px solid var(--line); padding-block: clamp(4rem, 8vw, 6.5rem); } .last h2 { font-size: clamp(2.2rem, 6vw, 4.6rem); font-weight: 780; font-stretch: 114%; letter-spacing: -.04em; line-height: .98; max-width: 14ch; } .last p { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; } .last .btn { min-height: 3.25rem; padding-inline: 1.4rem; }
+  @media (max-width: 60rem) { .flags { grid-template-columns: repeat(2, minmax(0, 1fr)); }  .proof, .faq, .name, .head, .two { grid-template-columns: minmax(0, 1fr); } .signs { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 48rem) { .cloth { height: 6.5rem; } .line { grid-template-columns: 1fr; gap: 1rem; margin: 2.25rem 0; } .line i { margin: .25rem 0 1.9rem; } .q :global(svg) { width: 9rem; } .tally { gap: 0 1.25rem; } .tally .verdict { font-size: .9rem; } .tally .verdict :global(.flag) { width: 1.5rem; } .tally small { display: block; font-size: .95rem; margin-top: .4rem; } }
+  @media (max-width: 70rem) {
+    .hero { grid-template-columns: minmax(0, 1fr); } .hero h1 { font-size: clamp(2.6rem, 9.1vw, 6rem); } .hero .lead { margin-top: 1.1rem; font-size: clamp(1.06rem, 2.1vw, 1.2rem); padding: 0; }
+    form { grid-template-columns: minmax(0, 1fr) auto; column-gap: .6rem; } .eg { grid-template-columns: minmax(0, 1fr); } .read p:not(.sum) { font-size: clamp(.78rem, 1.75vw, 1rem); }
+    .ans { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 1.25rem; align-items: center; margin-top: .9rem; } .up { grid-row: 1 / 3; } .why { margin: 0; }
+  }
+  @media (max-width: 30rem) { form { grid-template-columns: minmax(0, 1fr); row-gap: .6rem; } form label { margin: 0; } .read p:not(.sum) { grid-template-columns: minmax(0, 1fr); padding-inline: .7rem; } .cap { margin-bottom: .2rem; } .cap a { margin-left: 0; display: inline-flex; align-items: center; min-height: 2.75rem; } .ans { grid-template-columns: minmax(0, 1fr); } .up { grid-row: auto; } .up b { font-size: 2rem; } .mast { width: 3.4rem; } .why { margin-top: .5rem; } }
+</style>

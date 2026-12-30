@@ -1,0 +1,7 @@
+---
+import { lineDiff, nearEdits } from '../../../src/diff.ts';
+interface Props { before: string; after: string; label: string; context?: number }
+const { before, after, label, context = 1 } = Astro.props;
+const lines = nearEdits(lineDiff(before, after), context);
+---
+<div class="diff" role="region" aria-label={label} tabindex="0"><div>{lines.map(l => <span class:list={[l.sign === '-' && 'gone', l.sign === '+' && 'new']}>{l.sign} {l.text}</span>)}</div></div>

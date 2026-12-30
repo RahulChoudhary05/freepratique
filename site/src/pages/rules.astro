@@ -1,0 +1,166 @@
+---
+import Flag from '../components/Flag.astro';
+import Page from '../layouts/Page.astro';
+type Rule = readonly [name: string, when: string];
+type Group = readonly [id: string, title: string, rules: readonly Rule[]];
+/** Warning signs: one match is enough for WAIT. Grouped by where the sign shows up. */
+const stop: Group[] = [
+  ['published', 'Already published', [
+    ['Known malware', 'osv.dev lists the version as malware.'],
+    ['Adds a known problem', 'osv.dev lists a security problem for the new version that the old version does not have.'],
+  ]],
+  ['install', 'Install and dependencies', [
+    ['Install script', 'preinstall, install or postinstall is added or changed, including a script it starts through npm run or a similar command. Or a native build during install is added or switched on. Packages shipped inside this one count too. npm 12 blocks install scripts unless you allow them, older versions run them.'],
+    ['Outside dependency', 'A dependency now comes from git, a web address or a local path instead of the npm registry.'],
+    ['Swapped dependency', 'The same dependency name now installs a different package.'],
+    ['Young dependency', 'A new dependency was first published less than 30 days before this release, or cannot be found on npm.'],
+  ]],
+  ['abilities', 'New abilities', [
+    ['Starts programs', 'The package loads child_process or a similar module for the first time.'],
+    ['Uses the network', 'The package uses, wraps or replaces fetch, http, sockets or a network library for the first time.'],
+    ['Runs text as code', 'eval, new Function, vm or a similar feature appears for the first time, also under another name.'],
+  ]],
+  ['hiding', 'Hiding and taking', [
+    ['Hides what it does', 'A powerful global is reached by a name in pieces or made up while running, or the code is full of scrambled names such as _0x3fa2.'],
+    ['Takes secrets', 'It newly reads all environment variables or a place where keys are kept, in a release that also gains a web address, a network or program ability, or a way to run text as code. A known token variable counts with the first three.'],
+    ['Hidden payload', 'It newly contains a long packed string, together with a new network or program ability, or a new way to run text as code.'],
+  ]],
+  ['record', 'Build record', [
+    ['Lost build record', 'The old version had public npm provenance and the new one does not.'],
+  ]],
+];
+/** Notes: never WAIT, but never ROUTINE either. */
+const note: Group[] = [
+  ['code', 'In the code', [
+    ['New web address', 'A host name that the old version did not contain, also when it is given in parts.'],
+    ['Another way to do the same', 'A second network or process module, or a second way to run text as code, in a package that already had one.'],
+    ['Changes files', 'New use of write, delete or rename functions.'],
+    ['Names a folder for AI tools', 'The code now mentions a place where AI coding tools keep their instructions, such as .cursor/skills.'],
+    ['Reads a setting or a secret', 'A new environment variable, key location or packed string without a new way to send it out.'],
+    ['Loads code by a made-up name', 'require() or import() of a name built while running, or require handed to other code.'],
+    ['Text it can run itself', 'A comment or a description in package.json changed, in a package that reads its own text and runs text as code.'],
+    ['Same code, other order or place', 'Every statement existed before, but not in this order or this file.'],
+  ]],
+  ['package', 'In the package', [
+    ['Dependencies', 'One was added that has been on npm for 30 days or more, one was dropped, an optional one is now installed, or another version range is asked for.'],
+    ['package.json fields', 'A field that decides what gets loaded has changed, such as exports, main, type or bin. In a package that runs something during install, the repository address counts too.'],
+    ['Removed install script', 'The older version ran something during install, and this one no longer does.'],
+    ['Runs something during install', 'It can run a script or build during install, as before. What that downloads is not in the package. This note alone does not hold back NOW.'],
+    ['Install files', 'A file that an install script starts was changed, or the native build settings were.'],
+    ['Different publisher', 'Another npm account published this version.'],
+  ]],
+  ['files', 'Files it does not judge', [
+    ['Programs and build files', 'A binary, WebAssembly file, shell script or C source was added or changed. This tool does not read them.'],
+    ['Instructions for AI tools', 'A file such as AGENTS.md or SKILL.md was added or changed. AI coding tools may follow it.'],
+    ['Other files', 'Data, styles, pages and anything else that is not on a short list of harmless files.'],
+  ]],
+];
+const count = (g: Group[]) => g.reduce((n, x) => n + x[2].length, 0);
+const stops = count(stop), notes = count(note);
+---
+<Page title="Rules: every warning sign in an npm update | FreePratique" heading="Every rule, in the open." kicker="Rules" crumb="Every rule" updated="2026-12-29" next={['/how-it-works', '/research', '/check']}
+  description="Every warning sign and note FreePratique looks for in an npm update, from install scripts and young dependencies to hidden eval and lost provenance."
+  intro="There is no hidden score. An update gets WAIT when at least one warning sign matches. A note never causes WAIT, but it does rule out ROUTINE.">
+  <dl slot="aside" class="tally">
+    <div><dt><span class="verdict"><Flag of="WAIT" />WAIT</span> if one matches</dt><dd><a href="#warning-signs"><span class="fig num">{stops}</span> warning signs</a></dd></div>
+    <div><dt>Never <span class="verdict"><Flag of="ROUTINE" />ROUTINE</span></dt><dd><a href="#notes"><span class="fig num">{notes}</span> notes</a></dd></div>
+  </dl>
+
+  <div class="with-rail">
+    <nav class="rail" data-spy aria-label="On this page">
+      <p class="kicker plain">On this page</p>
+      <ol>
+        <li><a href="#warning-signs">Warning signs<span class="num">{stops}</span></a></li>
+        <li><a href="#notes">Notes<span class="num">{notes}</span></a></li>
+        <li class="gap"><a href="#files">Which files count</a></li>
+        <li><a href="#now">When a fix is not enough</a></li>
+        <li><a href="#limits">How to get past this</a></li>
+      </ol>
+    </nav>
+
+    <div id="rules">
+      <div class="filter" data-filter="#rules" hidden>
+        <label class="sr" for="q">Filter the rules</label>
+        <input class="field" id="q" type="search" placeholder="Filter, for example: install, network, secret" autocomplete="off" spellcheck="false" />
+        <div class="chips" role="group" aria-label="Kind of rule">
+          <button type="button" data-kind="all" aria-pressed="true">All <span class="num">{stops + notes}</span></button>
+          <button type="button" data-kind="stop" aria-pressed="false">Warning signs <span class="num">{stops}</span></button>
+          <button type="button" data-kind="note" aria-pressed="false">Notes <span class="num">{notes}</span></button>
+        </div>
+        <p class="soft" data-count role="status"></p>
+      </div>
+
+      {([['warning-signs', 'stop', 'Warning signs', 'One match is enough for WAIT. An ability only counts when the old version did not have it.', stop], ['notes', 'note', 'Notes', 'Shown under “Also changed”. They never cause WAIT, but an update with a note is never called ROUTINE.', note]] as const).map(([id, kind, title, about, groups]) => (
+        <section class="list" {id} data-group>
+          <header>
+            <h2>{title}</h2>
+            <p class="soft">{about}</p>
+          </header>
+          {groups.map(([gid, gtitle, rules]) => (
+            <div class="group" data-group>
+              <h3 id={`${id}-${gid}`}>{gtitle}</h3>
+              <dl>{rules.map(([name, when]) => <div data-row={kind} class={kind}><dt>{name}</dt><dd>{when}</dd></div>)}</dl>
+            </div>
+          ))}
+        </section>
+      ))}
+      <p class="none" data-empty hidden>No rule matches this filter. <button class="btn small" type="button" data-clear>Clear the filter</button></p>
+
+      <section class="ledger" id="files">
+        <h2>Which files count</h2>
+        <div>
+          <p>Test, documentation and example files are left out, until real code loads them. A payload shipped quietly in a test folder and switched on later is therefore still seen. A file with an unusual ending, such as <code>data.txt</code>, is read as code when code loads it.</p>
+          <p>Pictures, Markdown, licences, type definitions and source maps are treated as harmless, unless code or package.json asks for that file by name.</p>
+          <p>A changed .jsx, .tsx, .vue or .svelte file cannot be read yet, so it leads to UNSURE.</p>
+        </div>
+      </section>
+      <section class="ledger" id="now">
+        <h2>When a fix is not enough for NOW</h2>
+        <div>
+          <p>An update from an old, vulnerable version always has fixes listed, even if the new version has been tampered with. So NOW is only given when the notes are limited to calm ones:</p>
+          <ul class="calm"><li>another version of a dependency</li><li>a dropped dependency</li><li>a removed install script</li><li>moved code</li><li>an ordinary environment variable</li><li>a run during install that was there before</li><li>text the package can run itself</li></ul>
+          <p>A new address, program file, data file, command or dependency rules it out. Otherwise the answer is UNSURE, and the fix is still named.</p>
+          <p><a href="/how-it-works#answer">See the order in which the answer is picked</a></p>
+        </div>
+      </section>
+      <section class="ledger" id="limits">
+        <h2>How somebody could get past this</h2>
+        <div>
+          <p class="big">Rules read code; they do not run it. An attacker who studies them can hide.</p>
+          <p>A package that already uses the network can send data to a new address and only a note will show. Code can also be built up while running in ways no fixed rule recognises.</p>
+          <p>Treat a quiet result as “no known warning sign”, never as proof of safety.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</Page>
+<style>
+  .tally { margin: 0; display: grid; gap: 0; border-top: 1px solid var(--line-strong); }
+  .tally div { display: flex; flex-direction: column-reverse; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .tally dt { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; color: var(--soft); } .tally dt .verdict { color: var(--text); }
+  .tally dd { margin: 0 0 .5rem; } .tally a { display: inline-flex; align-items: baseline; gap: .6rem; font-size: 1.2rem; font-weight: 640; text-decoration-color: transparent; } .tally a:hover { text-decoration-color: var(--flag-yellow); } .tally .fig { font-size: clamp(2.6rem, 5vw, 3.75rem); }
+  .rail a .num { margin-left: auto; padding-right: .25rem; }
+
+  .filter { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem 1rem; align-items: center; margin-bottom: 2.5rem; }
+  .filter p { grid-column: 1 / -1; font-size: .92rem; min-height: 1.5rem; margin-top: -.25rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; } .chips button { min-height: 2.75rem; padding: 0 .9rem; border: 1px solid var(--line-strong); border-radius: 6px; background: none; font-size: .92rem; font-weight: 560; white-space: nowrap; transition: background .15s; } .chips span { color: var(--soft); font-weight: 400; }
+  .chips button:hover { background: var(--raise); } .chips [aria-pressed='true'] { background: var(--text); border-color: var(--text); color: #0c1016; } .chips [aria-pressed='true'] span { color: #3a475c; }
+
+  .list + .list { margin-top: clamp(3.5rem, 7vw, 5rem); }
+  .list > header { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: .5rem 3.5rem; align-items: end; padding-bottom: 1.25rem; border-bottom: 2px solid var(--text); }
+  .list > header p { max-width: 52ch; }
+  .group { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 0 2rem; border-bottom: 1px solid var(--line-strong); }
+  .group h3 { padding-top: 1.05rem; font-size: .8rem; font-weight: 680; font-stretch: 100%; letter-spacing: .09em; text-transform: uppercase; color: var(--soft); line-height: 1.5; }
+  dl { margin: 0; } .group dl > div { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: .2rem 2rem; padding: .95rem 0; } .group dl > div:not(:last-child) { border-bottom: 1px solid var(--line); }
+  .group dl > div[hidden] + div { border-top: 0; }
+  .group dt { position: relative; padding-left: 1.35rem; font-weight: 660; font-size: 1.05rem; line-height: 1.4; } .group dd { margin: 0; color: var(--soft); max-width: 60ch; }
+  /* The same square the checker puts before a warning sign. Notes get an empty one. */
+  .group dt::before { content: ''; position: absolute; left: 0; top: .42rem; width: .7rem; height: .7rem; } .stop dt::before { background: var(--stop); } .note dt::before { border: 1.5px solid var(--quiet); }
+  .none { margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; color: var(--soft); }
+  #files { margin-top: clamp(3.5rem, 7vw, 5rem); }
+  .calm { margin: .75rem 0; padding: 0; list-style: none; border-top: 1px solid var(--line); max-width: 64ch; } .calm li { padding: .5rem 0; border-bottom: 1px solid var(--line); color: var(--text); }
+  .big { font-size: clamp(1.25rem, 2.1vw, 1.6rem); line-height: 1.35; font-weight: 560; letter-spacing: -.012em; color: var(--text) !important; }
+  @media (max-width: 70rem) { .group { grid-template-columns: minmax(0, 1fr); } .group h3 { padding-top: 1.4rem; } }
+  @media (max-width: 56rem) { .tally { grid-template-columns: 1fr 1fr; column-gap: 1.5rem; } .list > header { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 40rem) { .filter { grid-template-columns: minmax(0, 1fr); } .group dl > div { grid-template-columns: minmax(0, 1fr); } }
+</style>

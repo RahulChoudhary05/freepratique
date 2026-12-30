@@ -1,0 +1,11 @@
+---
+/** A block of code with a caption. `copy` adds a button that copies the text; real program output is shown without one. */
+interface Props { code: string; label: string; copy?: boolean; output?: boolean }
+const { code, label, copy = true, output = false } = Astro.props;
+// Output of the command-line tool: the lines it marks with - and + get the colours the checker uses.
+const lines = code.split('\n').map(text => ({ text, cls: !output ? undefined : /^\s+- /.test(text) ? 'gone' : /^\s+\+ /.test(text) ? 'new' : /^\$ /.test(text) ? 'dim' : undefined }));
+---
+<figure class="code">
+  <figcaption><span>{label}</span>{copy && <button class="copy" type="button" data-copy={code}>Copy</button>}</figcaption>
+  <pre tabindex="0" role="region" aria-label={label}><code>{lines.map((l, i) => <><span class={l.cls}>{l.text}</span>{i < lines.length - 1 ? '\n' : ''}</>)}</code></pre>
+</figure>

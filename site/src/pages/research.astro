@@ -1,0 +1,152 @@
+---
+import { author } from '../author.ts';
+import Flag from '../components/Flag.astro';
+import { AGES as A, FIXES as F, ORDINARY as O, share } from '../measured.ts';
+import Page from '../layouts/Page.astro';
+const bins = A.bins, total = A.total, days = Math.round(A.listed), hours = Math.round(A.first * 24);
+const top = Math.max(...bins.map(b => b[1]));
+const pct = (n: number) => `${((n / total) * 100).toFixed(1)}%`;
+// Bins from two weeks upwards, added up from the same numbers as the chart.
+const late = bins.slice(2).reduce((n, b) => n + b[1], 0);
+type Answer = 'NOW' | 'WAIT' | 'ROUTINE' | 'UNSURE';
+const ordinary: [Answer, number][] = [['UNSURE', O.unsure], ['ROUTINE', O.routine], ['WAIT', O.wait]];
+const fixes: [Answer, number][] = [['NOW', F.now], ['UNSURE', F.unsure], ['WAIT', F.wait]];
+---
+<Page title="Research: npm audit hears of a fix 23 days late | FreePratique" heading="npm audit hears about fixes weeks late" kicker="Research" crumb="Research" updated="2026-12-29" next={['/how-it-works', '/rules', '/check']}
+  description="We matched 1,182 npm security advisories to the release that fixed them. GitHub’s database, which npm audit reads, listed it a median of 23 days later."
+  schema={[{ '@type': 'Article', headline: 'npm audit hears about fixes weeks late', datePublished: '2026-12-29', dateModified: '2026-12-29', author }]}
+  intro="Most npm security fixes come with a public warning within a day. But GitHub’s Advisory Database, which npm audit reads, listed those fixes a median of 23 days after release. In that time the fix is public, and npm audit says nothing about it.">
+  <p slot="aside" class="finding"><span class="fig num">{days}</span><span class="unit">days</span><span class="soft">The median time from a fix on npm to its entry in GitHub’s Advisory Database.</span></p>
+
+  <dl class="facts">
+    <div><dt>advisory and fix pairs</dt><dd class="fig num">{total.toLocaleString('en')}</dd></div>
+    <div><dt>packages</dt><dd class="fig num">{A.packages}</dd></div>
+    <div><dt>hours, the median until anyone gave a first public warning</dt><dd class="fig num">{hours}</dd></div>
+    <div><dt>of fixes had no public warning at all for two weeks or more</dt><dd class="fig num">{share(A.twoWeeks, total)}</dd></div>
+  </dl>
+
+  <div class="with-rail">
+    <nav class="rail" data-spy aria-label="On this page">
+      <p class="kicker plain">Three measurements</p>
+      <ol>
+        <li><a href="#quiet"><span class="num">1</span>The time until a warning</a></li>
+        <li><a href="#alarms"><span class="num">2</span>Alarms on ordinary releases</a></li>
+        <li><a href="#fixes"><span class="num">3</span>Answers on real fixes</a></li>
+        <li class="gap"><a href="#data">Download the data</a></li>
+      </ol>
+    </nav>
+
+    <div>
+      <section id="quiet" class="chapter">
+        <p class="kicker">Measurement 1</p>
+        <h2>How long after a fix did npm audit’s source list it?</h2>
+        <figure>
+          <table class="bars">
+            <caption class="soft">Number of advisory and fix pairs, out of {total.toLocaleString('en')}</caption>
+            <thead><tr><th scope="col">Time after the fix</th><th scope="col"><span class="sr">Drawn to scale</span></th><th scope="col" class="n">In the database</th><th scope="col" class="n">First warning</th></tr></thead>
+            <tbody>{bins.map(([name, n, w], i) => <tr class:list={{ mid: i === 2 }}><th scope="row">{name}{i === 2 && <small>database median: {days} days</small>}</th><td class="bar"><i style={`width:${(n / top) * 100}%;--i:${i}`}></i></td><td class="n num">{n}</td><td class="n num soft">{w}</td></tr>)}</tbody>
+          </table>
+        </figure>
+        <p class="pull"><span class="num">{late.toLocaleString('en')}</span> of {total.toLocaleString('en')} fixes, {pct(late)}, took two weeks or more to reach the database. For {A.twoWeeks}, or {pct(A.twoWeeks)}, no public warning existed anywhere we looked in that time.</p>
+        <div class="story">
+          <div>
+            <h3>What we measured</h3>
+            <p>We took {total.toLocaleString('en')} pairs of an npm advisory reviewed by GitHub and the first version that fixed it. For each we compared the time of the fix with three dates: the project’s own advisory page on GitHub, the CVE record, and the entry in GitHub’s Advisory Database.</p>
+            <p>The first warning is the earliest of the three. In {A.withinDay} of {total.toLocaleString('en')} pairs, {pct(A.withinDay)}, it came within a day of the fix or before it. So most maintainers do warn. The slow part is the database that tools read.</p>
+            <p>FreePratique looks problems up on osv.dev, which takes npm advisories from the same database. So version 0.1 has the same delay.</p>
+          </div>
+          <aside>
+            <h3>Limits of this measurement</h3>
+            <ul>
+              <li>Three of the 13 weeks reached a limit of 100 advisories, so some are missing.</li>
+              <li>A project may have warned earlier in release notes or a blog. Those are not counted, so the true time to a first warning can be shorter.</li>
+              <li>An advisory page can be edited after it is published. We only have its first date, not what it said that day.</li>
+              <li>Packages with many advisories, such as vite and electron, weigh more in the figures counted by pair.</li>
+              <li>Some warnings came before the fix. They are counted as under one week.</li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <section id="alarms" class="chapter">
+        <p class="kicker">Measurement 2</p>
+        <h2>How often does FreePratique raise an alarm?</h2>
+        <p class="sub">On 29 December 2026 we ran version 0.1 on {O.total} ordinary releases from 2025 and 2026, picked at random from the same packages, without looking up advisories.</p>
+        <table class="bars">
+          <thead><tr><th scope="col">Answer</th><th scope="col"><span class="sr">Drawn to scale</span></th><th scope="col" class="n">Releases</th><th scope="col" class="n">Share</th></tr></thead>
+          <tbody>{ordinary.map(([a, n], i) => <tr><th scope="row"><span class="verdict"><Flag of={a} />{a}</span></th><td class="bar"><i style={`width:${(n / O.total) * 100}%;--i:${i}`}></i></td><td class="n num">{n}</td><td class="n num soft">{share(n, O.total)}</td></tr>)}</tbody>
+        </table>
+        <div class="story">
+          <div>
+            <h3>What the answers were</h3>
+            <p>In {O.ownCodeSame} of the {O.unsure} UNSURE releases, the package’s own code had not changed. In {O.onlyRanges} of those, the only other change was the versions of dependencies it asks for, and the answer says so.</p>
+            <p>All three WAIT answers were true observations about harmless projects. One installed a dependency from a web address instead of npm. One added a dependency that was 6 days old. One shipped a package inside it that has an install script.</p>
+            <p>An earlier build of version 0.1 said ROUTINE far more often. Three reviews showed that it could miss changed files and reordered code, so the rules became stricter.</p>
+          </div>
+          <aside>
+            <h3>Limits of this test</h3>
+            <ul>
+              <li>{O.total} releases is a small sample, and packages with past advisories are not typical of all of npm.</li>
+              <li>We have not measured how much real malware it catches. Public collections of npm malware exist, and a test on one is planned.</li>
+              <li>UNSURE is the most common answer. Bringing it down without guessing is the main job for the next version.</li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <section id="fixes" class="chapter">
+        <p class="kicker">Measurement 3</p>
+        <h2>What does it say about real security fixes?</h2>
+        <p class="sub">We also picked {F.picked} releases at random that fix a published problem, one per package, and checked each against the version before it. {F.picked - F.total} could not be downloaded within the limits. Of the other {F.total}, {F.named} answers named the exact problem that was fixed.</p>
+        <table class="bars">
+          <thead><tr><th scope="col">Answer</th><th scope="col"><span class="sr">Drawn to scale</span></th><th scope="col" class="n">Releases</th><th scope="col" class="n">Share</th></tr></thead>
+          <tbody>{fixes.map(([a, n], i) => <tr><th scope="row"><span class="verdict"><Flag of={a} />{a}</span></th><td class="bar"><i style={`width:${(n / F.total) * 100}%;--i:${i}`}></i></td><td class="n num">{n}</td><td class="n num soft">{share(n, F.total)}</td></tr>)}</tbody>
+        </table>
+        <div class="story">
+          <div>
+            <h3>What this shows</h3>
+            <p>These advisories were already published, and the tool looks them up. So this shows that it reports known fixes and does not raise false alarms on them.</p>
+            <p>UNSURE here means that the fix is named, but something else came along that nobody has judged.</p>
+          </div>
+          <aside>
+            <h3>What it does not show</h3>
+            <ul><li>It does not show that the tool can find a fix before the advisory: version 0.1 cannot.</li></ul>
+          </aside>
+        </div>
+      </section>
+
+      <section id="data" class="chapter">
+        <p class="kicker">Open data</p>
+        <h2>Check the numbers yourself.</h2>
+        <ul class="files">
+          <li><a href="/data/fix-ages.json" download><code>fix-ages.json</code><span>All 1,182 advisory and fix pairs</span><b>Download</b></a></li>
+          <li><a href="/data/ordinary-releases.json" download><code>ordinary-releases.json</code><span>Every answer from the test on ordinary releases</span><b>Download</b></a></li>
+          <li><a href="/data/fix-releases.json" download><code>fix-releases.json</code><span>Every answer from the test on security fixes</span><b>Download</b></a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</Page>
+<style>
+  .finding { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: 1rem; } .finding .fig { font-size: clamp(6rem, 15vw, 11.5rem); color: var(--flag-yellow); line-height: .8; }
+  .unit { font-size: clamp(1.5rem, 3vw, 2.4rem); font-weight: 760; font-stretch: 112%; letter-spacing: -.03em; line-height: 1; padding-bottom: .2rem; } .finding .soft { grid-column: 1 / -1; margin-top: 1rem; max-width: 30ch; }
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem 2.5rem; margin: 0 0 clamp(2.5rem, 5vw, 4rem); }
+  .facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; } .facts dt { margin-top: .5rem; color: var(--soft); font-size: .95rem; line-height: 1.4; max-width: 22ch; } .facts dd { margin: 0; font-size: clamp(2rem, 4vw, 3.1rem); }
+
+  .chapter + .chapter { margin-top: clamp(4rem, 8vw, 6rem); padding-top: clamp(2.5rem, 5vw, 3.5rem); border-top: 1px solid var(--line-strong); }
+  .chapter h2 { margin-top: .9rem; font-size: clamp(1.6rem, 3vw, 2.3rem); max-width: 22ch; } .sub { margin-top: 1rem; max-width: 64ch; color: #d5dbe3; }
+  figure { margin: 0; } .bars { margin-top: 2rem; } caption { text-align: left; padding-bottom: .75rem; font-size: .95rem; }
+  .bars thead .n { white-space: normal; width: 5.5rem; line-height: 1.3; }
+  .bars small { display: block; color: var(--flag-yellow); font-size: .82rem; font-weight: 560; } .mid th { color: var(--text); }
+  .bars tbody tr:hover .bar i { background: #ffdc4a; }
+  .pull { margin-top: 2.25rem; font-size: clamp(1.3rem, 2.4vw, 1.85rem); line-height: 1.3; font-weight: 560; letter-spacing: -.015em; max-width: 30ch; } .pull .num { color: var(--flag-yellow); font-weight: 760; }
+  .story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 4vw, 3.5rem); margin-top: 2.75rem; }
+  .story h3 { font-size: .8rem; font-weight: 680; font-stretch: 100%; letter-spacing: .09em; text-transform: uppercase; color: var(--soft); padding-top: .9rem; border-top: 2px solid var(--line-strong); }
+  .story p { margin-top: .9rem; color: #d5dbe3; } .story ul { list-style: none; margin: .5rem 0 0; padding: 0; } .story li { position: relative; padding: .65rem 0 .65rem 1.35rem; border-bottom: 1px solid var(--line); color: var(--soft); }
+  .story li::before { content: ''; position: absolute; left: 0; top: 1.1rem; width: .7rem; height: .7rem; border: 1.5px solid var(--quiet); }
+  .files { list-style: none; margin: 1.5rem 0 0; padding: 0; border-top: 1px solid var(--line-strong); }
+  .files a { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto; gap: .2rem 2rem; align-items: center; min-height: 3.75rem; padding: .8rem 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .files code { font-size: .95rem; } .files span { color: var(--soft); } .files b { font-weight: 620; text-decoration: underline; text-decoration-color: var(--flag-yellow); text-decoration-thickness: 2px; text-underline-offset: .22em; } .files a:hover b { text-decoration-thickness: 3px; }
+  @media (max-width: 56rem) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .story { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 40rem) { .files a { grid-template-columns: minmax(0, 1fr) auto; } .files span { grid-column: 1; } .files b { grid-row: 1 / 3; grid-column: 2; } }
+</style>

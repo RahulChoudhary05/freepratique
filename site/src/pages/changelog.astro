@@ -1,0 +1,12 @@
+---
+import Page from '../layouts/Page.astro';
+---
+<Page next={['/docs', '/how-it-works']} title="Changelog: what is new in each version | FreePratique" heading="Changelog" crumb="Changelog" updated="2026-12-29" description="Every FreePratique release and what changed in it, starting with version 0.1: the rule engine, the browser checker and the command-line tool."
+  intro="What each version added, and what is planned next.">
+  <div class="prose">
+    <h2>0.1, December 2026</h2>
+    <ul><li>Compares two npm versions by structure, ignoring comments and formatting.</li><li>Compares every other file and every package.json field that decides what gets loaded.</li><li>Refuses archives that npm might unpack differently from this tool.</li><li>Finds new abilities, install scripts, young, swapped or outside dependencies and lost provenance.</li><li>Looks up published problems and known malware on osv.dev.</li><li>Runs in the browser and on the command line, with the same engine.</li></ul>
+    <h2>Planned</h2>
+    <ul><li>An AI step that looks for quiet security fixes, using your own free key or a local model.</li><li>A check of whether your app uses the changed code.</li><li>A GitHub Action for update pull requests.</li></ul>
+  </div>
+</Page>

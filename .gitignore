@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.log
+*.tgz
+*.zip
+.claude/
+.env
+research/part-*.json

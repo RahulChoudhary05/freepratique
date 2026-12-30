@@ -1,0 +1,20 @@
+# Publishes to npm when a GitHub release is published. It uses npm trusted publishing, so no token is stored anywhere,
+# and npm adds a public build record (provenance) by itself.
+name: Publish
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm publish

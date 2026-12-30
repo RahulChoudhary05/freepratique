@@ -1,0 +1,6 @@
+{
+  "name": "FreePratique",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:24",
+  "postCreateCommand": "npm ci && npm ci --prefix site",
+  "forwardPorts": [4321]
+}

@@ -1,0 +1,15 @@
+---
+import Page from '../layouts/Page.astro';
+---
+<Page next={['/docs', '/check']} title="Privacy: what FreePratique sends and what stays with you" heading="Privacy" crumb="Privacy" updated="2026-12-29" description="FreePratique has no accounts, cookies or analytics. See exactly which package names are sent to npm and osv.dev, and what is stored in your browser."
+  intro="There is no account, no cookie and no analytics. The checker runs in your browser and has no server of its own.">
+  <div class="prose">
+    <h2>What leaves your browser</h2>
+    <ul><li><strong>To npm:</strong> what you type in the package box, the names and versions of packages you check, and the names of new dependencies those packages add.</li><li><strong>To osv.dev:</strong> the names and versions of packages you check.</li><li><strong>To this site’s host, Cloudflare:</strong> the address of the page you open. The address of a result contains the package name and versions, so that it can be shared.</li></ul>
+    <p>All three see your IP address, as any website does. If the name of a private package is a secret, do not type it here, and remove it from a package.json before you paste it.</p>
+    <h2>What stays in your browser</h2>
+    <p>Your list of checks, their results with excerpts of the changed code, and your filters. A pasted package.json is kept only until you close the tab or start the checks. To delete a result, remove it from the list; it is deleted once the Undo button is gone. To delete everything, clear the site data for this address.</p>
+    <h2>Hosting</h2>
+    <p>The site is made to be served by Cloudflare Pages, which handles requests as described in its own privacy policy.</p>
+  </div>
+</Page>

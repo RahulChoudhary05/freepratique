@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+import { person, PROFILES } from '../author.ts';
+const work = [
+  ['durabolt', 'TypeScript, PostgreSQL', 'https://github.com/RahulChoudhary05/durabolt', 'Retried requests charge a card twice, and crashes lose events.', 'An npm library that prevents both with the Postgres database a team already has. It has no runtime dependencies, and releases since 0.1.4 carry a public build record.'],
+  ['willboot', 'TypeScript, Node.js', 'https://github.com/RahulChoudhary05/willboot', 'npm install can succeed and the app still crash with “Cannot find module”.', 'A command that finds those crashes first, by reading the files and never running them. FreePratique follows the same principle.'],
+  ['Querion', 'React, PGlite, AI agents', 'https://querion.pages.dev/', 'SQL practice sites repeat fixed questions, and AI-written ones can be wrong.', 'A practice studio with PostgreSQL running inside the browser. An AI agent writes new problems and a second model has to solve them without seeing the answer before they are published.'],
+  ['MedoShield', 'React, FastAPI, MediaPipe', 'https://medoshield.pages.dev/', 'Movement symptoms change between clinic visits, and patients do not want to upload videos of themselves.', 'Movement checks where the video stays on the device and only body positions are sent. It is a project, not a certified medical device.'],
+  ['ComboFinder', 'JavaScript, Web Workers', 'https://combofinder.vercel.app/', 'Checking by hand which 2 to 6 products fit a budget is impractical for a large catalogue.', 'A search that skips combinations that cannot fit. The search runs in the browser. Only emailing the results sends data.'],
+] as const;
+---
+<Base title="Rahul Choudhary – Full Stack AI Developer | FreePratique" crumb="About" image="/rahul-choudhary.jpg"
+  description="Rahul Choudhary is a Full Stack AI Developer in India. He built FreePratique, durabolt, willboot, Querion, MedoShield and ComboFinder."
+  schema={[{ '@type': 'ProfilePage', dateModified: '2026-12-29', mainEntity: person }]}>
+  <section class="wrap hero">
+    <div class="who">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">About</span></nav>
+      <h1>Rahul <span>Choudhary</span></h1>
+      <p class="role">Full Stack AI Developer, India</p>
+      <p class="lead">I built FreePratique. Most of my work shares one idea: check the result before anyone relies on it.</p>
+      <ul class="links">{PROFILES.map(([name, url]) => <li><a class="btn" href={url} rel="me">{name}</a></li>)}</ul>
+    </div>
+    <div class="portrait">
+      <div class="frame">
+        <picture>
+          <source type="image/avif" srcset="/rahul-choudhary-640.avif 640w, /rahul-choudhary.avif 1080w" sizes="(max-width: 46rem) 88vw, (max-width: 60rem) 45vw, 34rem" />
+          <source type="image/webp" srcset="/rahul-choudhary-640.webp 640w, /rahul-choudhary.webp 1080w" sizes="(max-width: 46rem) 88vw, (max-width: 60rem) 45vw, 34rem" />
+          <img src="/rahul-choudhary.jpg" width="1080" height="1080" alt="Rahul Choudhary, black-and-white portrait" fetchpriority="high" />
+        </picture>
+      </div>
+      <i aria-hidden="true"></i>
+    </div>
+  </section>
+
+  <section class="wrap work">
+    <h2>Other things I built</h2>
+    <ul>{work.map(([name, stack, url, problem, answer]) => (
+      <li>
+        <div><h3><a href={url}>{name}</a></h3><p class="stack">{stack}</p></div>
+        <p class="soft">{problem}</p>
+        <p>{answer}</p>
+      </li>
+    ))}</ul>
+  </section>
+
+  <section class="why">
+    <div class="wrap">
+      <h2>Why FreePratique exists</h2>
+      <div>
+        <p class="big">Two kinds of news hide inside npm updates: a security fix nobody mentions, and an attack nobody notices.</p>
+        <p class="big soft">Both leave traces in the code on day one, so the code is where this project looks.</p>
+        <ul class="promise"><li>Every answer comes with the evidence behind it.</li><li>When it does not know, it says UNSURE.</li><li>Numbers on this site are measured, dated and published with their limits.</li><li>Package code is never run.</li></ul>
+        <p class="soft">The engine is TypeScript with a single dependency, the acorn parser. This site is static, made with Astro, and has no server, account or database behind it.</p>
+        <p class="go"><a href="/how-it-works">See how a check works</a><a href="/research">Read the measurements</a><a href="/check">Check an update</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 34rem); gap: 2rem clamp(2rem, 5vw, 5rem); align-items: center; padding-block: clamp(2rem, 5vw, 4.5rem) clamp(4rem, 9vw, 8rem); }
+  h1 { font-size: clamp(3rem, 7vw, 5.6rem); line-height: .94; letter-spacing: -.045em; } h1 span { display: block; }
+  .crumbs { display: flex; gap: .5rem; align-items: center; color: var(--soft); font-size: .92rem; margin-bottom: 2rem; } .crumbs a { text-decoration-color: var(--line-strong); }
+  .role { margin-top: 1.75rem; font-size: 1.2rem; font-weight: 640; }
+  .hero .lead { margin-top: .6rem; max-width: 34ch; }
+  .links { list-style: none; display: flex; flex-wrap: wrap; gap: .6rem; margin: 2.25rem 0 0; padding: 0; }
+  /* The mark, drawn large: a yellow square with one corner kept apart. */
+  .portrait { --cut: 19%; position: relative; aspect-ratio: 1; }
+  .frame { position: absolute; inset: 0; background: var(--flag-yellow); padding: 4.2%; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%); }
+  .frame img { display: block; width: 100%; height: 100%; object-fit: cover; } .frame picture { display: block; height: 100%; }
+  .portrait i { position: absolute; right: 0; bottom: 0; width: 16%; height: 16%; background: var(--flag-white); animation: dock .7s var(--ease) both; }
+  @keyframes dock { from { transform: translate(28%, 28%); } }
+  .work { padding-bottom: clamp(4rem, 9vw, 7.5rem); }
+  .work ul { list-style: none; margin: 2.25rem 0 0; padding: 0; }
+  .work li { display: grid; grid-template-columns: 1.05fr 1.2fr 1.5fr; gap: .75rem 3rem; padding: 1.9rem 0; border-top: 1px solid var(--line); } .work li:last-child { border-bottom: 1px solid var(--line); }
+  .work h3 { font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 720; font-stretch: 110%; letter-spacing: -.03em; line-height: 1.1; }
+  .work h3 a { text-decoration-color: transparent; transition: text-decoration-color .15s; } .work li:hover h3 a, .work h3 a:focus-visible { text-decoration-color: var(--flag-yellow); }
+  .stack { margin-top: .5rem; color: var(--soft); font-size: .95rem; }
+  .why { border-top: 1px solid var(--line); padding-block: clamp(4rem, 8vw, 7rem); }
+  .why > div { display: grid; grid-template-columns: 1fr 1.7fr; gap: 2rem 4rem; }
+  .big { font-size: clamp(1.3rem, 2.3vw, 1.85rem); line-height: 1.35; font-weight: 520; letter-spacing: -.015em; } .big + .big { margin-top: .8rem; }
+  .go { display: flex; flex-wrap: wrap; gap: .6rem 1.75rem; margin-top: 1.5rem; }
+  .promise { list-style: none; margin: 2.75rem 0 2rem; padding: 0; } .promise li { padding: .85rem 0; border-top: 1px solid var(--line-strong); } .promise li:last-child { border-bottom: 1px solid var(--line-strong); }
+  @media (max-width: 60rem) { .hero { grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); } h1 { font-size: clamp(2.6rem, 7.4vw, 4.4rem); } .work li { grid-template-columns: 1fr 1.6fr; } .work li > p + p { grid-column: 2; } }
+  @media (max-width: 46rem) {
+    .hero { grid-template-columns: minmax(0, 1fr); } .portrait { grid-row: 1; width: min(100%, 30rem); }
+    h1 { font-size: clamp(3rem, 14.5vw, 5.6rem); }
+    .work li { grid-template-columns: minmax(0, 1fr); gap: .6rem; } .work li > p + p { grid-column: auto; } .why > div { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

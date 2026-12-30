@@ -1,0 +1,8 @@
+---
+import Flag from '../components/Flag.astro';
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found | FreePratique" description="This page does not exist." noindex>
+  <div class="wrap lost"><Flag of="UNSURE" /><h1>No page at this address.</h1><p class="lead">This flag means “I wish to communicate with you”. The link may be old or mistyped.</p><p><a class="btn main" href="/check">Check an update</a> <a class="btn" href="/">Go to the home page</a></p></div>
+</Base>
+<style>.lost { padding-block: 5rem 8rem; } .lost :global(.flag) { width: 11rem; margin-bottom: 2.5rem; } .lead { margin: 1rem 0 1.75rem; } p:last-child { display: flex; flex-wrap: wrap; gap: .75rem; }</style>

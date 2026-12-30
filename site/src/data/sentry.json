@@ -1,0 +1,205 @@
+{
+ "name": "@sentry/nextjs",
+ "from": "9.47.1",
+ "to": "9.47.2",
+ "verdict": "NOW",
+ "reasons": [
+  "It fixes 1 published security problem, and no warning signs were found."
+ ],
+ "changes": [
+  {
+   "type": "changed",
+   "name": "apply",
+   "places": [
+    {
+     "file": "build/cjs/common/wrapMiddlewareWithSentry.js",
+     "line": 17
+    }
+   ],
+   "before": "async (wrappingTarget, thisArg, args) => {\n      const tunnelRoute =\n        '_sentryRewritesTunnelPath' in globalThis\n          ? (globalThis )._sentryRewritesTunnelPath\n          : undefined;\n\n      if (tunnelRoute && typeof tunnelRoute === 'string') {\n        const req = args[0];\n        // Check if the current request matches the tunnel route\n        if (req instanceof Request) {\n          const url = new URL(req.url);\n          const isTunnelRequest = url.pathname.startsWith(tunnelRoute);\n\n          if (isTunnelRequest) {\n            // Create a simple response that mimics NextResponse.next() so we don't need to import internals here\n            // which breaks next 13 apps\n            // https://github.com/vercel/next.js/blob/c12c9c1f78ad384270902f0890dc4cd341408105/packages/next/src/server/web/spec-extension/response.ts#L146\n            return new Response(null, {\n              status: 200,\n              headers: {\n                'x-middleware-next': '1',\n              },\n            }) ;\n          }\n        }\n      }\n      // TODO: We still should add central isolation scope creation for when our build-time instrumentation does not work anymore with turbopack.\n      return core.withIsolationScope(isolationScope => { … });\n    }",
+   "after": "async (wrappingTarget, thisArg, args) => {\n      const tunnelRoute =\n        '_sentryRewritesTunnelPath' in globalThis\n          ? (globalThis )._sentryRewritesTunnelPath\n          : undefined;\n\n      if (tunnelRoute && typeof tunnelRoute === 'string') {\n        const req = args[0];\n        if (req instanceof Request && tunnelPathnameMatch.isSentryTunnelRequest(req, tunnelRoute)) {\n          // Create a simple response that mimics NextResponse.next() so we don't need to import internals here\n          // which breaks next 13 apps\n          // https://github.com/vercel/next.js/blob/c12c9c1f78ad384270902f0890dc4cd341408105/packages/next/src/server/web/spec-extension/response.ts#L146\n          return new Response(null, {\n            status: 200,\n            headers: {\n              'x-middleware-next': '1',\n            },\n          }) ;\n        }\n      }\n      // TODO: We still should add central isolation scope creation for when our build-time instrumentation does not work anymore with turbopack.\n      return core.withIsolationScope(isolationScope => { … });\n    }"
+  },
+  {
+   "type": "changed",
+   "name": "apply",
+   "places": [
+    {
+     "file": "build/esm/common/wrapMiddlewareWithSentry.js",
+     "line": 15
+    }
+   ],
+   "before": "async (wrappingTarget, thisArg, args) => {\n      const tunnelRoute =\n        '_sentryRewritesTunnelPath' in globalThis\n          ? (globalThis )._sentryRewritesTunnelPath\n          : undefined;\n\n      if (tunnelRoute && typeof tunnelRoute === 'string') {\n        const req = args[0];\n        // Check if the current request matches the tunnel route\n        if (req instanceof Request) {\n          const url = new URL(req.url);\n          const isTunnelRequest = url.pathname.startsWith(tunnelRoute);\n\n          if (isTunnelRequest) {\n            // Create a simple response that mimics NextResponse.next() so we don't need to import internals here\n            // which breaks next 13 apps\n            // https://github.com/vercel/next.js/blob/c12c9c1f78ad384270902f0890dc4cd341408105/packages/next/src/server/web/spec-extension/response.ts#L146\n            return new Response(null, {\n              status: 200,\n              headers: {\n                'x-middleware-next': '1',\n              },\n            }) ;\n          }\n        }\n      }\n      // TODO: We still should add central isolation scope creation for when our build-time instrumentation does not work anymore with turbopack.\n      return withIsolationScope(isolationScope => { … });\n    }",
+   "after": "async (wrappingTarget, thisArg, args) => {\n      const tunnelRoute =\n        '_sentryRewritesTunnelPath' in globalThis\n          ? (globalThis )._sentryRewritesTunnelPath\n          : undefined;\n\n      if (tunnelRoute && typeof tunnelRoute === 'string') {\n        const req = args[0];\n        if (req instanceof Request && isSentryTunnelRequest(req, tunnelRoute)) {\n          // Create a simple response that mimics NextResponse.next() so we don't need to import internals here\n          // which breaks next 13 apps\n          // https://github.com/vercel/next.js/blob/c12c9c1f78ad384270902f0890dc4cd341408105/packages/next/src/server/web/spec-extension/response.ts#L146\n          return new Response(null, {\n            status: 200,\n            headers: {\n              'x-middleware-next': '1',\n            },\n          }) ;\n        }\n      }\n      // TODO: We still should add central isolation scope creation for when our build-time instrumentation does not work anymore with turbopack.\n      return withIsolationScope(isolationScope => { … });\n    }"
+  },
+  {
+   "type": "added",
+   "name": "isSentryTunnelRequest",
+   "places": [
+    {
+     "file": "build/cjs/common/utils/tunnelPathnameMatch.js",
+     "line": 9
+    },
+    {
+     "file": "build/esm/common/utils/tunnelPathnameMatch.js",
+     "line": 7
+    }
+   ],
+   "after": "function isSentryTunnelRequest(request, tunnelPath) {\n  // The SDK transport only ever sends POST requests\n  if (request.method !== 'POST') {\n    return false;\n  }\n\n  const url = new URL(request.url);\n\n  if (url.pathname !== tunnelPath && url.pathname !== `${tunnelPath}/`) {\n    return false;\n  }\n\n  // Next.js evaluates `has` conditions against the last value of a repeated query param, so every value has to qualify\n  return ['o', 'p'].every(key => { … });\n}"
+  },
+  {
+   "type": "added",
+   "name": "callback in isSentryTunnelRequest",
+   "places": [
+    {
+     "file": "build/cjs/common/utils/tunnelPathnameMatch.js",
+     "line": 22
+    },
+    {
+     "file": "build/esm/common/utils/tunnelPathnameMatch.js",
+     "line": 20
+    }
+   ],
+   "after": "key => {\n    const values = url.searchParams.getAll(key);\n    return values.length > 0 && values.every(value => /^\\d+$/.test(value));\n  }"
+  },
+  {
+   "type": "added",
+   "name": "tunnelPathnameMatch",
+   "places": [
+    {
+     "file": "build/cjs/common/wrapMiddlewareWithSentry.js",
+     "line": 5
+    }
+   ],
+   "after": "const tunnelPathnameMatch = require('./utils/tunnelPathnameMatch.js');"
+  },
+  {
+   "type": "added",
+   "name": "exports.isSentryTunnelRequest",
+   "places": [
+    {
+     "file": "build/cjs/common/utils/tunnelPathnameMatch.js",
+     "line": 28
+    }
+   ],
+   "after": "exports.isSentryTunnelRequest = isSentryTunnelRequest;"
+  },
+  {
+   "type": "added",
+   "name": "exports",
+   "places": [
+    {
+     "file": "build/esm/common/utils/tunnelPathnameMatch.js",
+     "line": 26
+    }
+   ],
+   "after": "export { isSentryTunnelRequest };"
+  },
+  {
+   "type": "added",
+   "name": "import ./utils/tunnelPathnameMatch.js",
+   "places": [
+    {
+     "file": "build/esm/common/wrapMiddlewareWithSentry.js",
+     "line": 3
+    }
+   ],
+   "after": "import { isSentryTunnelRequest } from './utils/tunnelPathnameMatch.js';"
+  }
+ ],
+ "findings": [
+  {
+   "rule": "dependency-range",
+   "level": "note",
+   "message": "asks for another version of \"@sentry-internal/browser-utils\"",
+   "file": "package.json",
+   "evidence": "9.47.1 → 9.47.2",
+   "next": {
+    "name": "@sentry-internal/browser-utils",
+    "from": "9.47.1",
+    "to": "9.47.2"
+   }
+  },
+  {
+   "rule": "dependency-range",
+   "level": "note",
+   "message": "asks for another version of \"@sentry/core\"",
+   "file": "package.json",
+   "evidence": "9.47.1 → 9.47.2",
+   "next": {
+    "name": "@sentry/core",
+    "from": "9.47.1",
+    "to": "9.47.2"
+   }
+  },
+  {
+   "rule": "dependency-range",
+   "level": "note",
+   "message": "asks for another version of \"@sentry/node\"",
+   "file": "package.json",
+   "evidence": "9.47.1 → 9.47.2",
+   "next": {
+    "name": "@sentry/node",
+    "from": "9.47.1",
+    "to": "9.47.2"
+   }
+  },
+  {
+   "rule": "dependency-range",
+   "level": "note",
+   "message": "asks for another version of \"@sentry/opentelemetry\"",
+   "file": "package.json",
+   "evidence": "9.47.1 → 9.47.2",
+   "next": {
+    "name": "@sentry/opentelemetry",
+    "from": "9.47.1",
+    "to": "9.47.2"
+   }
+  },
+  {
+   "rule": "dependency-range",
+   "level": "note",
+   "message": "asks for another version of \"@sentry/react\"",
+   "file": "package.json",
+   "evidence": "9.47.1 → 9.47.2",
+   "next": {
+    "name": "@sentry/react",
+    "from": "9.47.1",
+    "to": "9.47.2"
+   }
+  },
+  {
+   "rule": "dependency-range",
+   "level": "note",
+   "message": "asks for another version of \"@sentry/vercel-edge\"",
+   "file": "package.json",
+   "evidence": "9.47.1 → 9.47.2",
+   "next": {
+    "name": "@sentry/vercel-edge",
+    "from": "9.47.1",
+    "to": "9.47.2"
+   }
+  }
+ ],
+ "unread": [],
+ "stats": {
+  "codeFiles": 122,
+  "codeFilesChanged": 4,
+  "otherFilesChanged": 10
+ },
+ "advisories": {
+  "fixed": [
+   {
+    "id": "GHSA-mchm-gjx6-7h55",
+    "summary": "Sentry-Javascript: Middleware Bypass when using Tunnel route",
+    "malware": false,
+    "aliases": [
+     "CVE-2026-114139"
+    ],
+    "severity": "critical"
+   }
+  ],
+  "remaining": [],
+  "introduced": []
+ },
+ "notChecked": []
+}
