@@ -10,7 +10,7 @@ const work = [
 ] as const;
 ---
 <Base title="Rahul Choudhary – Full Stack AI Developer | FreePratique" crumb="About" image="/rahul-choudhary.jpg"
-  description="Rahul Choudhary is a Full Stack AI Developer in India. He built FreePratique, durabolt, willboot, Querion, MedoShield and ComboFinder."
+  description="Rahul Choudhary is a Full Stack AI Developer in India who built FreePratique, durabolt, willboot, Querion, MedoShield and ComboFinder."
   schema={[{ '@type': 'ProfilePage', dateModified: '2026-12-29', mainEntity: person }]}>
   <section class="wrap hero">
     <div class="who">
@@ -80,6 +80,7 @@ const work = [
   .big { font-size: clamp(1.3rem, 2.3vw, 1.85rem); line-height: 1.35; font-weight: 520; letter-spacing: -.015em; } .big + .big { margin-top: .8rem; }
   .go { display: flex; flex-wrap: wrap; gap: .6rem 1.75rem; margin-top: 1.5rem; }
   .promise { list-style: none; margin: 2.75rem 0 2rem; padding: 0; } .promise li { padding: .85rem 0; border-top: 1px solid var(--line-strong); } .promise li:last-child { border-bottom: 1px solid var(--line-strong); }
+  @media (max-width: 84rem) { .hero { grid-template-columns: minmax(0, 1fr) minmax(0, .84fr); } }
   @media (max-width: 60rem) { .hero { grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); } h1 { font-size: clamp(2.6rem, 7.4vw, 4.4rem); } .work li { grid-template-columns: 1fr 1.6fr; } .work li > p + p { grid-column: 2; } }
   @media (max-width: 46rem) {
     .hero { grid-template-columns: minmax(0, 1fr); } .portrait { grid-row: 1; width: min(100%, 30rem); }
