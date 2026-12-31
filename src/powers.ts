@@ -13,6 +13,19 @@ const SECRET_PATH = /(^|[\\/~\s"'])\.(npmrc|pypirc|netrc|aws|ssh|kube|docker[\\/
 const AI_FOLDER = /\.(?:claude|codex|cursor)[\\/](?:skills|rules|commands|agents|prompts|plugins|hooks)\b/;
 const PACKED = /^(?:[A-Za-z0-9+/_-]{400,}={0,2}|(?:[0-9a-fA-F]{2}){200,})$/;
 
+/** Public inboxes and tunnels: anybody can read what arrives there without owning a server. Stolen data usually goes to one of these. */
+const DROP_HOST = /(?:^|\.)(?:webhook\.site|requestbin\.(?:com|net)|pipedream\.net|requestcatcher\.com|hookbin\.com|beeceptor\.com|requestrepo\.com|interact\.sh|oast\.(?:pro|live|site|online|fun|me)|oastify\.com|burpcollaborator\.net|dnslog\.cn|ngrok\.io|ngrok\.app|ngrok-free\.(?:app|dev)|trycloudflare\.com|loca\.lt|localhost\.run|serveo\.net|lhr\.life|transfer\.sh)$/i;
+/** On a chat or paste service, only an address with somebody's own key or paste in it is a drop point. */
+const DROP_LINK = /\bdiscord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks\/\d+|\bapi\.telegram\.org\/bot\d+:|\bhooks\.slack\.com\/services\/T\w+|\b(?:pastebin\.com\/raw|rentry\.co|paste\.ee\/r|dpaste\.com)\/\w+/i;
+/** Cloud machines hand out their own keys at these addresses. */
+const CLOUD_KEYS = /^(?:169\.254\.169\.254|169\.254\.170\.2|metadata\.google\.internal|100\.100\.100\.200)$/;
+/** Files that make code run again later: at login, on a schedule, in a build, or on the next commit. */
+const STARTUP = /(?:^|[\\/~\s"'])\.(?:bashrc|bash_profile|zshrc|zprofile|zshenv|profile)\b|\.github[\\/]workflows\b|\.git[\\/]hooks\b|\bLaunch(?:Agents|Daemons)\b|\/etc\/(?:cron|systemd|rc\.local)|\bcrontab\b|\.config[\\/](?:systemd|autostart)\b|CurrentVersion\\+Run\b|Start Menu\\+Programs\\+Startup|\bauthorized_keys\b|\.vscode[\\/]tasks\.json/;
+/** Characters that nobody sees in an editor. One or two are normal in emoji and some languages; a long row of them is a message. */
+const INVISIBLE = /[\u115f\u1160\u180b-\u180f\u200b-\u200d\u2060-\u2064\u3164\ufe00-\ufe0f\uffa0\u{e0000}-\u{e007f}\u{e0100}-\u{e01ef}]{12,}/gu;
+/** Characters that make text read in another order than it runs (CVE-2021-42574). */
+const BIDI = /[\u202a-\u202e\u2066-\u2069]/g;
+
 /** Names that bundlers and loaders really use for require. Words such as checkRequired are not among them. */
 const REQUIRE = /^(?:_+|node|native|custom|real|orig|original|__non_webpack_)?_?require_*\$?\d*$/i;
 /** Looking a name up in a list does not load it. */
@@ -57,6 +70,12 @@ export function readPowers(tree: N, source: string, file: string): Power[] {
   const requires = new Set<string>(), scrambled = new Set<string>(), factories = new Set<string>(), { scopes, top, sites, kindOf } = readScopes(tree);
   /** Expressions that are only asked whether they exist, as in `process.env && …`. */
   const tested = new Set<N>();
+  /** Where texts sit in the file. Outside of them, a direction-changing character has no honest use. */
+  const quoted: [number, number][] = [];
+  const addHost = (host: string, node: N) => {
+    const h = host.toLowerCase();
+    if (CLOUD_KEYS.test(h)) add('secret-path', `cloud keys at ${h}`, node); else add(DROP_HOST.test(h) ? 'drop-host' : 'host', h, node);
+  };
   const usesFiles = { value: false }, writes: { name: string; node: N }[] = [];
 
   const loaded = (spec: string, node: N) => {
@@ -68,7 +87,7 @@ export function readPowers(tree: N, source: string, file: string): Power[] {
   /** An address given in parts, as in `{ hostname: 'x.dev' }`, is an address all the same. */
   const hostPart = (key: unknown, value: unknown, node: N) => {
     const t = key === 'host' || key === 'hostname' ? fixedText(value) : undefined;
-    if (t !== undefined && HOST.test(t) && !EXAMPLE.test(t)) add('host', t.toLowerCase(), node);
+    if (t !== undefined && HOST.test(t) && !EXAMPLE.test(t)) addHost(t, node);
   };
 
   const visit = (node: N, parent: N | undefined, scope: Scope): void => {
@@ -193,12 +212,15 @@ export function readPowers(tree: N, source: string, file: string): Power[] {
         break;
       case 'Literal': case 'TemplateElement': {
         const s = node.type === 'Literal' ? node.value : (node.value as { cooked: string | null }).cooked;
+        quoted.push([node.start, node.end]);
         if (typeof s !== 'string' || s.length < 4) break;
         const ai = s.length < 5000 ? AI_FOLDER.exec(s)?.[0] : undefined, rest = ai ? s.replaceAll(new RegExp(AI_FOLDER, 'g'), '') : s;
         if (ai) add('ai-folder', ai, node);
         const page = parent?.type === 'CallExpression' && PAGE.test(String((parent.callee as N).type === 'MemberExpression' ? memberName(parent.callee as N) : (parent.callee as N).name));
         if (s.length < 5000 && SECRET_PATH.test(rest) && !inProse(rest) && !page) add('secret-path', SECRET_PATH.exec(rest)![0].trim().replace(/^["'\\/~\s]+|["'\s\\/]+$/g, ''), node);
-        for (const m of s.slice(0, 20_000).matchAll(/\b(?:https?|wss?|ftp):\/\/(?:[^\s/@"'<>]*@)?((?:[a-z0-9-]+\.)+[a-z][a-z0-9-]+|\d{1,3}(?:\.\d{1,3}){3}|\[[0-9a-f:]+\])/gi)) if (!EXAMPLE.test(m[1]!)) add('host', m[1]!.toLowerCase(), node);
+        for (const m of s.slice(0, 20_000).matchAll(/\b(?:https?|wss?|ftp):\/\/(?:[^\s/@"'<>]*@)?((?:[a-z0-9-]+\.)+[a-z][a-z0-9-]+|\d{1,3}(?:\.\d{1,3}){3}|\[[0-9a-f:]+\])/gi)) if (!EXAMPLE.test(m[1]!)) addHost(m[1]!, node);
+        const drop = DROP_LINK.exec(s.slice(0, 20_000))?.[0]; if (drop) add('drop-host', drop, node);
+        if (s.length < 5000 && STARTUP.test(s)) add('startup-path', STARTUP.exec(s)![0].trim().replace(/^["'\\/~]+/, ''), node);
         if (s.length >= 400 && PACKED.test(s)) add('encoded-blob', `packed data (${s.length} characters)`, node);
         break;
       }
@@ -218,6 +240,9 @@ export function readPowers(tree: N, source: string, file: string): Power[] {
   };
 
   visit(tree, undefined, top);
+  // These are looked for in the raw text, because a comment is where they do the most harm.
+  for (const m of source.matchAll(INVISIBLE)) { add('hidden-text', 'a long row of invisible characters', { type: 'text', start: m.index, end: m.index + m[0].length }); break; }
+  for (const m of source.matchAll(BIDI)) if (!quoted.some(([a, b]) => m.index >= a && m.index < b)) { add('hidden-text', 'characters outside of any text that make code read differently from how it runs', { type: 'text', start: m.index, end: m.index + 80 }); break; }
   if (usesFiles.value) for (const w of writes) add('file-write', w.name, w.node);
   return out;
 }

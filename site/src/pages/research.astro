@@ -1,7 +1,7 @@
 ---
 import { author } from '../author.ts';
 import Flag from '../components/Flag.astro';
-import { AGES as A, FIXES as F, ORDINARY as O, share } from '../measured.ts';
+import { AGES as A, FIXES as F, ORDINARY as O, share, HINTS as H } from '../measured.ts';
 import Page from '../layouts/Page.astro';
 const bins = A.bins, total = A.total, days = Math.round(A.listed), hours = Math.round(A.first * 24);
 const top = Math.max(...bins.map(b => b[1]));
@@ -12,7 +12,7 @@ type Answer = 'NOW' | 'WAIT' | 'ROUTINE' | 'UNSURE';
 const ordinary: [Answer, number][] = [['UNSURE', O.unsure], ['ROUTINE', O.routine], ['WAIT', O.wait]];
 const fixes: [Answer, number][] = [['NOW', F.now], ['UNSURE', F.unsure], ['WAIT', F.wait]];
 ---
-<Page title="Research: npm audit hears of a fix 23 days late | FreePratique" heading="npm audit hears about fixes weeks late" kicker="Research" crumb="Research" updated="2026-12-29" next={['/how-it-works', '/rules', '/check']}
+<Page title="Research: npm audit hears of a fix 23 days late | FreePratique" heading="npm audit hears about fixes weeks late" kicker="Research" crumb="Research" updated="2026-12-31" next={['/how-it-works', '/rules', '/check']}
   description="We matched 1,182 npm security advisories to the release that fixed them. GitHub’s database, which npm audit reads, listed it a median of 23 days later."
   schema={[{ '@type': 'Article', headline: 'npm audit hears about fixes weeks late', datePublished: '2026-12-29', dateModified: '2026-12-29', author }]}
   intro="Most npm security fixes come with a public warning within a day. But GitHub’s Advisory Database, which npm audit reads, listed those fixes a median of 23 days after release. In that time the fix is public, and npm audit says nothing about it.">
@@ -27,11 +27,12 @@ const fixes: [Answer, number][] = [['NOW', F.now], ['UNSURE', F.unsure], ['WAIT'
 
   <div class="with-rail">
     <nav class="rail" data-spy aria-label="On this page">
-      <p class="kicker plain">Three measurements</p>
+      <p class="kicker plain">Four measurements</p>
       <ol>
         <li><a href="#quiet"><span class="num">1</span>The time until a warning</a></li>
         <li><a href="#alarms"><span class="num">2</span>Alarms on ordinary releases</a></li>
         <li><a href="#fixes"><span class="num">3</span>Answers on real fixes</a></li>
+        <li><a href="#signs"><span class="num">4</span>Signs of a quiet fix</a></li>
         <li class="gap"><a href="#data">Download the data</a></li>
       </ol>
     </nav>
@@ -53,7 +54,7 @@ const fixes: [Answer, number][] = [['NOW', F.now], ['UNSURE', F.unsure], ['WAIT'
             <h3>What we measured</h3>
             <p>We took {total.toLocaleString('en')} pairs of an npm advisory reviewed by GitHub and the first version that fixed it. For each we compared the time of the fix with three dates: the project’s own advisory page on GitHub, the CVE record, and the entry in GitHub’s Advisory Database.</p>
             <p>The first warning is the earliest of the three. In {A.withinDay} of {total.toLocaleString('en')} pairs, {pct(A.withinDay)}, it came within a day of the fix or before it. So most maintainers do warn. The slow part is the database that tools read.</p>
-            <p>FreePratique looks problems up on osv.dev, which takes npm advisories from the same database. So version 0.1 has the same delay.</p>
+            <p>FreePratique looks problems up on osv.dev, which takes npm advisories from the same database. So the answer NOW has the same delay.</p>
           </div>
           <aside>
             <h3>Limits of this measurement</h3>
@@ -71,7 +72,7 @@ const fixes: [Answer, number][] = [['NOW', F.now], ['UNSURE', F.unsure], ['WAIT'
       <section id="alarms" class="chapter">
         <p class="kicker">Measurement 2</p>
         <h2>How often does FreePratique raise an alarm?</h2>
-        <p class="sub">On 29 December 2026 we ran version 0.1 on {O.total} ordinary releases from 2025 and 2026, picked at random from the same packages, without looking up advisories.</p>
+        <p class="sub">On 31 December 2026 we ran version 0.2 on {O.total} ordinary releases from 2025 and 2026, picked at random from the same packages, without looking up advisories.</p>
         <table class="bars">
           <thead><tr><th scope="col">Answer</th><th scope="col"><span class="sr">Drawn to scale</span></th><th scope="col" class="n">Releases</th><th scope="col" class="n">Share</th></tr></thead>
           <tbody>{ordinary.map(([a, n], i) => <tr><th scope="row"><span class="verdict"><Flag of={a} />{a}</span></th><td class="bar"><i style={`width:${(n / O.total) * 100}%;--i:${i}`}></i></td><td class="n num">{n}</td><td class="n num soft">{share(n, O.total)}</td></tr>)}</tbody>
@@ -81,7 +82,7 @@ const fixes: [Answer, number][] = [['NOW', F.now], ['UNSURE', F.unsure], ['WAIT'
             <h3>What the answers were</h3>
             <p>In {O.ownCodeSame} of the {O.unsure} UNSURE releases, the package’s own code had not changed. In {O.onlyRanges} of those, the only other change was the versions of dependencies it asks for, and the answer says so.</p>
             <p>All three WAIT answers were true observations about harmless projects. One installed a dependency from a web address instead of npm. One added a dependency that was 6 days old. One shipped a package inside it that has an install script.</p>
-            <p>An earlier build of version 0.1 said ROUTINE far more often. Three reviews showed that it could miss changed files and reordered code, so the rules became stricter.</p>
+            <p>An earlier build of version 0.1 said ROUTINE far more often. Three reviews showed that it could miss changed files and reordered code, so the rules became stricter. Version 0.2 added more warning signs, and every answer in this test stayed the same.</p>
           </div>
           <aside>
             <h3>Limits of this test</h3>
@@ -110,7 +111,29 @@ const fixes: [Answer, number][] = [['NOW', F.now], ['UNSURE', F.unsure], ['WAIT'
           </div>
           <aside>
             <h3>What it does not show</h3>
-            <ul><li>It does not show that the tool can find a fix before the advisory: version 0.1 cannot.</li></ul>
+            <ul><li>It does not show that the tool can find a fix before the advisory. That is the next measurement.</li></ul>
+          </aside>
+        </div>
+      </section>
+
+      <section id="signs" class="chapter">
+        <p class="kicker">Measurement 4</p>
+        <h2>Can it point at a fix nobody has announced?</h2>
+        <p class="sub">Sometimes. Without looking at the advisories, the signs of a quiet fix showed up in {H.found} of {H.fixes} real security fixes, {share(H.found, H.fixes)}, and in {H.alarms} of {H.ordinary} ordinary releases, {share(H.alarms, H.ordinary)}.</p>
+        <div class="story">
+          <div>
+            <h3>How we measured</h3>
+            <p>We wrote the signs while looking at about half of the releases above, then fixed them and counted only on the others. On the releases we had looked at, the result was better, as expected, so that number is not used here.</p>
+            <p>“Ordinary” only means picked at random. One of the {H.alarms}, body-parser 1.20.8, does carry a security fix, and its list of changes says so.</p>
+          </div>
+          <aside>
+            <h3>Limits of this test</h3>
+            <ul>
+              <li>It misses more than half of the fixes. No sign does not mean no fix.</li>
+              <li>{H.fixes} and {H.ordinary} releases are few, so the true shares can differ by many points.</li>
+              <li>A sign can be right by luck: it may point at another place than the one that closed the hole.</li>
+              <li>After a first count we removed one word that matched short names in minified code. That took one ordinary release off the count and no fix.</li>
+            </ul>
           </aside>
         </div>
       </section>

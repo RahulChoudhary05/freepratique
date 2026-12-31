@@ -2,6 +2,8 @@ export { checkUpdate, type CheckOptions, type Step } from './check.ts';
 export { compareSnapshots } from './compare.ts';
 export { lineDiff, nearEdits, type Line } from './diff.ts';
 export { PratiqueError } from './errors.ts';
+export { compareLocks, readLock, type Lock, type LockChange, type LockComparison, type Locked, type LockKind } from './lock.ts';
+export { checkLocks, type ProjectOptions, type ProjectReport, type ProjectRow } from './project.ts';
 export { readManifest } from './registry.ts';
 export { compareVersions, previousVersion } from './semver.ts';
 export { readArchive } from './tar.ts';

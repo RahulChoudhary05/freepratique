@@ -7,3 +7,8 @@ export class PratiqueError extends Error {
 }
 /** npm says that this package does not exist. */
 export class MissingError extends PratiqueError {}
+/** There is no older version. `first` is when npm got to know the package, `open` how many problems are published for it. */
+export class FirstError extends PratiqueError {
+  readonly first: string | undefined; readonly open: number;
+  constructor(message: string, first?: string, open = 0) { super(message); this.first = first; this.open = open; }
+}

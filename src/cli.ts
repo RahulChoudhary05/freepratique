@@ -8,4 +8,6 @@ const { version } = JSON.parse(readFileSync(new URL('../package.json', import.me
 process.exitCode = await main(process.argv.slice(2), {
   out: s => { process.stdout.write(`${s}\n`); }, err: s => { process.stderr.write(`${s}\n`); },
   color: Boolean(process.stdout.isTTY) && !process.env.NO_COLOR, version,
+  read: path => readFileSync(path === '-' ? 0 : path),
+  ...(process.stderr.isTTY ? { progress: (s: string) => { process.stderr.write(`\r\u001b[K${s.slice(0, 100)}`); } } : {}),
 });

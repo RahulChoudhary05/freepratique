@@ -26,6 +26,16 @@ const LOADS = new Set(['main', 'module', 'browser', 'exports', 'imports', 'bin',
 const DESCRIBES = new Set(['version', 'description', 'keywords', 'author', 'contributors', 'maintainers', 'homepage', 'repository', 'bugs', 'license', 'licenses', 'funding', 'readme', 'readmeFilename', 'gitHead', 'dist', 'deprecated', 'devDependencies', 'devEngines', 'files', 'publishConfig', 'packageManager', 'types', 'typings', 'typesVersions', 'prettier', 'eslintConfig', 'eslintIgnore', 'jest', 'ava', 'mocha', 'nyc', 'c8', 'tap', 'xo', 'babel', 'browserslist', 'husky', 'lint-staged', 'commitlint', 'release', 'standard', 'size-limit', 'volta', 'nx', 'turbo', 'wireit', 'tsup', 'tshy', 'pnpm', 'resolutions', 'overrides', 'workspaces', 'private', 'hasInstallScript', 'icon', 'collective', 'typesPublisherContentHash', 'typeScriptVersion', 'nonNpm', 'nonNpmDescription',
   'scripts', 'dependencies', 'optionalDependencies', 'peerDependencies', 'peerDependenciesMeta', 'name']); // the dependency fields and scripts are compared on their own
 
+/** An address that is only a number, such as 45.61.150.83, on the open internet. */
+function publicNumber(host: string): boolean {
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host); if (!m) return false;
+  const [a, b, c, d] = m.slice(1).map(Number) as [number, number, number, number];
+  if (Math.max(a, b, c, d) > 255 || a === 0 || a === 10 || a === 127 || a >= 224) return false;
+  if ((a === 100 && b >= 64 && b < 128) || (a === 169 && b === 254) || (a === 172 && b >= 16 && b < 32) || (a === 192 && b === 168) || (a === 198 && (b === 18 || b === 19))) return false;
+  // Kept for examples in documentation, and the public name servers.
+  return !/^(?:192\.0\.[02]|198\.51\.100|203\.0\.113)\./.test(host) && !/^(?:1\.[01]\.[01]\.1|1\.2\.3\.4|8\.8\.[48]\.[48]|9\.9\.9\.9|208\.67\.22[02]\.22[02])$/.test(host);
+}
+
 /** Compares what the two releases are able to do. A power counts as new only if the old release had none like it. */
 export function compareCode(before: Power[], after: Power[]): Finding[] {
   const key = (p: Power) => `${p.kind}\0${p.detail}`;
@@ -33,7 +43,9 @@ export function compareCode(before: Power[], after: Power[]): Finding[] {
   const fresh: Power[] = [], seen = new Set<string>();
   for (const p of after) if (!had.has(key(p)) && !seen.has(key(p))) { seen.add(key(p)); fresh.push(p); }
   const kinds = new Set(fresh.map(p => p.kind));
-  const sendsOut = kinds.has('network') || kinds.has('host') || kinds.has('process');
+  const sendsOut = kinds.has('network') || kinds.has('host') || kinds.has('drop-host') || kinds.has('process');
+
+  const online = kinds.has('network') || hadKind.has('network');
 
   const level = (p: Power): Finding['level'] => {
     switch (p.kind) {
@@ -44,6 +56,10 @@ export function compareCode(before: Power[], after: Power[]): Finding[] {
       // Tables of characters look packed too, so a new address alone is not enough here.
       case 'encoded-blob': return kinds.has('network') || kinds.has('process') || kinds.has('dynamic-code') ? 'stop' : 'note';
       case 'env': return SECRET_ENV.test(p.detail) && sendsOut ? 'stop' : 'note';
+      case 'drop-host': case 'hidden-text': return 'stop';
+      // Honest services have a name. Private addresses and the well-known name servers are normal.
+      case 'host': return online && publicNumber(p.detail) ? 'stop' : 'note';
+      case 'startup-path': return kinds.has('file-write') || sendsOut ? 'stop' : 'note';
       default: return 'note';
     }
   };
@@ -58,6 +74,9 @@ export function compareCode(before: Power[], after: Power[]): Finding[] {
     'secret-path': d => `now mentions a place where secrets are kept (${d})`,
     'ai-folder': d => `now mentions a folder with instructions for AI coding tools (${d})`,
     host: d => `now contains the web address ${d}`,
+    'drop-host': d => `now contains an address where anybody can collect data without a name (${d})`,
+    'hidden-text': d => `now contains ${d}`,
+    'startup-path': d => `now mentions a place that can make code run again later (${d})`,
     'encoded-blob': d => `now contains ${d}`,
   };
   return fresh.map(p => ({ rule: p.kind === 'env' && (SECRET_ENV.test(p.detail) || p.detail === 'a variable chosen at run time') ? 'secret-env' : p.kind, level: level(p), message: say[p.kind](p.detail), file: p.file, line: p.line, evidence: p.text }));
@@ -105,6 +124,7 @@ export function comparePackage(before: PackageSnapshot, after: PackageSnapshot):
   const a = before.registry, b = after.registry;
   if (a && b) {
     if (a.dist.attestations && !b.dist.attestations) out.push({ rule: 'lost-provenance', level: 'stop', message: 'was published without the public build record that the older version had' });
+    if (b.deprecated && !a.deprecated) out.push({ rule: 'deprecated', level: 'note', message: 'is marked as deprecated by its own maintainers, and the older version is not', evidence: String(b.deprecated).slice(0, 300) });
     const from = a._npmUser?.name, to = b._npmUser?.name;
     if (from && to && from !== to) out.push({ rule: 'new-publisher', level: 'note', message: `was published by a different account ("${from}" before, "${to}" now)` });
   }

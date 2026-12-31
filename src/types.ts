@@ -47,7 +47,7 @@ export interface CodeChange {
   before?: string; after?: string;
 }
 
-export type PowerKind = 'network' | 'process' | 'file-write' | 'env' | 'env-all' | 'dynamic-code' | 'dynamic-load' | 'secret-path' | 'ai-folder' | 'host' | 'encoded-blob';
+export type PowerKind = 'network' | 'process' | 'file-write' | 'env' | 'env-all' | 'dynamic-code' | 'dynamic-load' | 'secret-path' | 'ai-folder' | 'host' | 'drop-host' | 'encoded-blob' | 'hidden-text' | 'startup-path';
 export interface Power { kind: PowerKind; detail: string; file: string; line: number; text: string }
 
 /** "stop" is enough for WAIT by itself. "note" is shown, and is enough to rule out ROUTINE. */
@@ -63,6 +63,9 @@ export interface Finding {
 export interface Advisory { id: string; summary: string; severity?: string; malware: boolean; aliases?: string[] }
 export interface AdvisoryResult { fixed: Advisory[]; remaining: Advisory[]; introduced: Advisory[]; /** Set when the older version is itself listed as malware. */ wasMalware?: Advisory[] }
 
+/** A change that has the shape of a security fix. It is a reason to look sooner, never proof. */
+export interface Hint { sign: string; message: string; name?: string; file: string; line: number; evidence: string }
+
 export type Verdict = 'NOW' | 'WAIT' | 'ROUTINE' | 'UNSURE';
 
 export interface Comparison {
@@ -71,6 +74,10 @@ export interface Comparison {
   /** Changed code files that could not be read, so nothing is claimed about them. */
   unread: { file: string; why: string }[];
   stats: { codeFiles: number; codeFilesChanged: number; otherFilesChanged: number };
+  /** Changes that have the shape of a security fix. */
+  hints: Hint[];
+  /** The older version holds no code at all, so everything in the new one counts as new. */
+  firstCode?: true;
 }
 
 export interface Report extends Comparison {
@@ -78,6 +85,8 @@ export interface Report extends Comparison {
   verdict: Verdict; reasons: string[];
   /** undefined means the lookup failed, which is not the same as "none". */
   advisories?: AdvisoryResult;
+  /** When each version, and the first one ever, was published. */
+  released?: { from?: string; to?: string; first?: string };
   /** Checks that did not happen. */
   notChecked: string[];
 }

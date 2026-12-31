@@ -1,5 +1,5 @@
 import { compareSnapshots } from './compare.ts';
-import { MissingError, PratiqueError } from './errors.ts';
+import { FirstError, MissingError, PratiqueError } from './errors.ts';
 import { checkName, compareAdvisories, getAdvisories, getRecord, getSnapshot, NPM, type Fetch, type PackageRecord } from './registry.ts';
 import { compareVersions, parseVersion, previousVersion } from './semver.ts';
 import type { Advisory, Finding, Report } from './types.ts';
@@ -41,7 +41,12 @@ export async function checkUpdate(name: string, options: CheckOptions = {}): Pro
       rest = rest.filter(v => v !== from);
     }
   }
-  if (!from) throw new PratiqueError(`There is no version of "${name}" before ${to} to compare with.`);
+  if (!from) {
+    // Without a comparison, the public record is all there is, so it still has to be asked.
+    const listed = known ? await advisoriesOf(to).catch(() => []) : [], bad = listed.find(a => a.malware);
+    if (bad) throw new PratiqueError(`${name}@${to} is listed as malware (${bad.id}). Do not use it.`, 1);
+    throw new FirstError(`There is no version of "${name}" before ${to} to compare with.`, record.time?.created, listed.length);
+  }
   if (from === to) throw new PratiqueError('Both versions are the same.');
 
   const lookup = !known ? Promise.resolve(undefined) : Promise.all([advisoriesOf(from), advisoriesOf(to)]).then(([a, b]) => compareAdvisories(a, b), () => undefined);
@@ -59,9 +64,10 @@ export async function checkUpdate(name: string, options: CheckOptions = {}): Pro
   options.onStep?.('dependencies');
   await judgeNewDependencies(comparison.findings, record, to, registry, fetcher, notChecked);
   comparison.findings.sort((a, b) => Number(b.level === 'stop') - Number(a.level === 'stop'));
+  const at = (v: string) => record.time?.[v], released = { ...(at(from) ? { from: at(from)! } : {}), ...(at(to) ? { to: at(to)! } : {}), ...(at('created') ? { first: at('created')! } : {}) };
   const answer = decide(comparison, advisories), [a, b] = [parseVersion(from), parseVersion(to)];
   if (a && b && compareVersions(b, a) < 0) answer.reasons.push(`Note that ${to} is older than ${from}.`);
-  return { name, from, to, ...answer, ...comparison, ...(advisories ? { advisories } : {}), notChecked };
+  return { name, from, to, ...answer, ...comparison, ...(advisories ? { advisories } : {}), released, notChecked };
 }
 
 async function judgeNewDependencies(findings: Finding[], record: PackageRecord, to: string, registry: string, fetcher: Fetch, notChecked: string[]): Promise<void> {

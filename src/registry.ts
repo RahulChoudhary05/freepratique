@@ -13,7 +13,24 @@ export function checkName(name: string): string {
   return name;
 }
 
+/** Waits before asking again, in milliseconds. A whole project means hundreds of requests, and one hiccup must not cost an answer. */
+const AGAIN = [400, 1500];
+const pause = (ms: number) => new Promise<void>(done => { setTimeout(done, ms); });
+
 export async function download(url: string, max: number, fetcher: Fetch, init: RequestInit = {}): Promise<{ status: number; body: Uint8Array }> {
+  for (let i = 0; ; i++) {
+    const wait = AGAIN[i];
+    try {
+      const reply = await once(url, max, fetcher, init);
+      if (wait === undefined || (reply.status !== 429 && reply.status < 500)) return reply;
+    } catch (e) { if (wait === undefined || !(e instanceof BusyError)) throw e; }
+    await pause(wait);
+  }
+}
+/** The connection failed, which may be over in a moment. */
+class BusyError extends PratiqueError {}
+
+async function once(url: string, max: number, fetcher: Fetch, init: RequestInit): Promise<{ status: number; body: Uint8Array }> {
   let res: Response;
   try {
     // No redirects: a registry must not be able to send us somewhere else.
@@ -22,8 +39,8 @@ export async function download(url: string, max: number, fetcher: Fetch, init: R
     return { status: res.status, body };
   } catch (e) {
     if (e instanceof PratiqueError) throw e;
-    const why = (e as Error).name === 'TimeoutError' ? 'it took too long' : ((e as Error).cause as Error | undefined)?.message ?? (e as Error).message;
-    throw new PratiqueError(`Could not reach ${new URL(url).host}: ${why}`);
+    if ((e as Error).name === 'TimeoutError') throw new PratiqueError(`Could not reach ${new URL(url).host}: it took too long`);
+    throw new BusyError(`Could not reach ${new URL(url).host}: ${((e as Error).cause as Error | undefined)?.message ?? (e as Error).message}`);
   }
 }
 
@@ -100,7 +117,7 @@ export async function getAdvisories(name: string, version: string, fetcher: Fetc
 /** One hole can have several records, linked by their aliases. It is only fixed when none of them is left. */
 export function compareAdvisories(before: Advisory[], after: Advisory[]): AdvisoryResult {
   const linked = (a: Advisory, b: Advisory) => { if (a.malware !== b.malware) return false; const ids = [a.id, ...(a.aliases ?? [])]; return [b.id, ...(b.aliases ?? [])].some(x => ids.includes(x)); };
-  const once = (list: Advisory[]) => list.filter((v, i) => !list.slice(0, i).some(o => linked(o, v)));
-  const old = once(before), now = once(after), was = old.filter(v => v.malware);
+  const single = (list: Advisory[]) => list.filter((v, i) => !list.slice(0, i).some(o => linked(o, v)));
+  const old = single(before), now = single(after), was = old.filter(v => v.malware);
   return { fixed: old.filter(v => !v.malware && !after.some(o => linked(o, v))), remaining: now.filter(v => before.some(o => linked(o, v))), introduced: now.filter(v => !before.some(o => linked(o, v))), ...(was.length ? { wasMalware: was } : {}) };
 }

@@ -1,5 +1,5 @@
 {
- "measured": "2026-12-29",
+ "measured": "2026-12-31",
  "about": "Releases known to fix a published security problem, one per package, picked at random.",
  "count": {
   "UNSURE": 20,
@@ -16,12 +16,14 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 2,
    "warnings": [],
    "notes": [
     "new-publisher",
     "process",
     "other-files"
-   ]
+   ],
+   "designSet": true
   },
   {
    "name": "@convex-dev/auth",
@@ -32,8 +34,10 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
-   "notes": []
+   "notes": [],
+   "designSet": true
   },
   {
    "name": "@better-auth/drizzle-adapter",
@@ -44,10 +48,12 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": [
     "dependency-range"
-   ]
+   ],
+   "designSet": true
   },
   {
    "name": "@anthropic-ai/claude-code",
@@ -58,11 +64,13 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": [
     "runs-install",
     "dependency-range"
-   ]
+   ],
+   "designSet": true
   },
   {
    "name": "terser",
@@ -73,6 +81,7 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": []
   },
@@ -85,11 +94,13 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": [
     "new-dependency",
     "new-publisher"
-   ]
+   ],
+   "designSet": true
   },
   {
    "name": "@theia/terminal",
@@ -100,10 +111,12 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 7,
+   "hints": 1,
    "warnings": [],
    "notes": [
     "dependency-range"
-   ]
+   ],
+   "designSet": true
   },
   {
    "name": "semver",
@@ -114,39 +127,11 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 3,
    "warnings": [],
    "notes": [
     "package-field",
     "new-publisher"
-   ]
-  },
-  {
-   "name": "code-review-mcp-server",
-   "to": "1.5.3",
-   "advisory": "GHSA-jq3q-62jc-fqq9",
-   "from": "1.5.1",
-   "answer": "UNSURE",
-   "namesTheFix": true,
-   "fixed": 1,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "new-publisher"
-   ]
-  },
-  {
-   "name": "@mobilenext/mobile-mcp",
-   "to": "0.0.51",
-   "advisory": "GHSA-7fcv-4hr6-54fw",
-   "from": "0.0.50",
-   "answer": "UNSURE",
-   "namesTheFix": true,
-   "fixed": 1,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "new-publisher",
-    "env"
    ]
   },
   {
@@ -158,25 +143,46 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 2,
    "warnings": [],
    "notes": [
     "dependency-range",
     "moved-code"
-   ]
+   ],
+   "designSet": true
   },
   {
-   "name": "probe-image-size",
-   "to": "7.4.0",
-   "advisory": "GHSA-gjj5-9665-rwrc",
-   "from": "7.3.0",
-   "answer": "NOW",
+   "name": "code-review-mcp-server",
+   "to": "1.5.3",
+   "advisory": "GHSA-jq3q-62jc-fqq9",
+   "from": "1.5.1",
+   "answer": "UNSURE",
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 1,
    "warnings": [],
    "notes": [
-    "moved-code"
-   ]
+    "new-publisher"
+   ],
+   "designSet": true
+  },
+  {
+   "name": "@mobilenext/mobile-mcp",
+   "to": "0.0.51",
+   "advisory": "GHSA-7fcv-4hr6-54fw",
+   "from": "0.0.50",
+   "answer": "UNSURE",
+   "namesTheFix": true,
+   "fixed": 1,
+   "unread": 0,
+   "hints": 1,
+   "warnings": [],
+   "notes": [
+    "new-publisher",
+    "env"
+   ],
+   "designSet": true
   },
   {
    "name": "@vitest/ui",
@@ -187,10 +193,28 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": [
     "dependency-range"
-   ]
+   ],
+   "designSet": true
+  },
+  {
+   "name": "probe-image-size",
+   "to": "7.4.0",
+   "advisory": "GHSA-gjj5-9665-rwrc",
+   "from": "7.3.0",
+   "answer": "NOW",
+   "namesTheFix": true,
+   "fixed": 1,
+   "unread": 0,
+   "hints": 4,
+   "warnings": [],
+   "notes": [
+    "moved-code"
+   ],
+   "designSet": true
   },
   {
    "name": "@sentry/nextjs",
@@ -201,10 +225,12 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": [
     "dependency-range"
-   ]
+   ],
+   "designSet": true
   },
   {
    "name": "@storybook/addon-vitest",
@@ -215,10 +241,12 @@
    "namesTheFix": true,
    "fixed": 2,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": [
     "dependency-range"
-   ]
+   ],
+   "designSet": true
   },
   {
    "name": "ws",
@@ -229,6 +257,7 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": []
   },
@@ -241,8 +270,10 @@
    "namesTheFix": true,
    "fixed": 3,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
-   "notes": []
+   "notes": [],
+   "designSet": true
   },
   {
    "name": "@backstage/plugin-techdocs-node",
@@ -253,8 +284,10 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 2,
    "warnings": [],
-   "notes": []
+   "notes": [],
+   "designSet": true
   },
   {
    "name": "storyblok-backup",
@@ -265,6 +298,7 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": []
   },
@@ -277,6 +311,7 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 1,
    "warnings": [],
    "notes": [
     "other-files"
@@ -291,6 +326,70 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range",
+    "other-files"
+   ],
+   "designSet": true
+  },
+  {
+   "name": "@sveltejs/adapter-static",
+   "to": "4.0.1",
+   "advisory": "GHSA-jf9x-2fg2-hx4w",
+   "from": "4.0.0",
+   "answer": "NOW",
+   "namesTheFix": true,
+   "fixed": 1,
+   "unread": 0,
+   "hints": 2,
+   "warnings": [],
+   "notes": [],
+   "designSet": true
+  },
+  {
+   "name": "@backstage/plugin-scaffolder-backend-module-gitlab",
+   "to": "0.11.10",
+   "advisory": "GHSA-29gx-h2m3-xw44",
+   "from": "0.11.9",
+   "answer": "NOW",
+   "namesTheFix": true,
+   "fixed": 1,
+   "unread": 0,
+   "hints": 25,
+   "warnings": [],
+   "notes": [
+    "dependency-range"
+   ],
+   "designSet": true
+  },
+  {
+   "name": "@payloadcms/db-postgres",
+   "to": "3.73.0",
+   "advisory": "GHSA-pj7x-6wpf-pgvp",
+   "from": "3.72.0",
+   "answer": "NOW",
+   "namesTheFix": true,
+   "fixed": 1,
+   "unread": 0,
+   "hints": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range"
+   ],
+   "designSet": true
+  },
+  {
+   "name": "terriajs-server",
+   "to": "5.0.0-alpha.2",
+   "advisory": "GHSA-r86g-382c-jjp2",
+   "from": "5.0.0-alpha.1",
+   "answer": "UNSURE",
+   "namesTheFix": true,
+   "fixed": 1,
+   "unread": 0,
+   "hints": 1,
    "warnings": [],
    "notes": [
     "dependency-range",
@@ -302,62 +401,8 @@
    "to": "13.6.5",
    "advisory": "GHSA-q6jf-24jf-m3cg",
    "answer": "no answer",
-   "why": "Could not reach registry.npmjs.org: it took too long"
-  },
-  {
-   "name": "@sveltejs/adapter-static",
-   "to": "4.0.1",
-   "advisory": "GHSA-jf9x-2fg2-hx4w",
-   "from": "4.0.0",
-   "answer": "NOW",
-   "namesTheFix": true,
-   "fixed": 1,
-   "unread": 0,
-   "warnings": [],
-   "notes": []
-  },
-  {
-   "name": "@backstage/plugin-scaffolder-backend-module-gitlab",
-   "to": "0.11.10",
-   "advisory": "GHSA-29gx-h2m3-xw44",
-   "from": "0.11.9",
-   "answer": "NOW",
-   "namesTheFix": true,
-   "fixed": 1,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range"
-   ]
-  },
-  {
-   "name": "@payloadcms/db-postgres",
-   "to": "3.73.0",
-   "advisory": "GHSA-pj7x-6wpf-pgvp",
-   "from": "3.72.0",
-   "answer": "NOW",
-   "namesTheFix": true,
-   "fixed": 1,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range"
-   ]
-  },
-  {
-   "name": "terriajs-server",
-   "to": "5.0.0-alpha.2",
-   "advisory": "GHSA-r86g-382c-jjp2",
-   "from": "5.0.0-alpha.1",
-   "answer": "UNSURE",
-   "namesTheFix": true,
-   "fixed": 1,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range",
-    "other-files"
-   ]
+   "why": "The reply from registry.npmjs.org is larger than the safe limit.",
+   "designSet": true
   },
   {
    "name": "directus",
@@ -368,10 +413,12 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": [
     "dependency-range"
-   ]
+   ],
+   "designSet": true
   },
   {
    "name": "mariadb",
@@ -382,8 +429,10 @@
    "namesTheFix": true,
    "fixed": 6,
    "unread": 0,
+   "hints": 12,
    "warnings": [],
-   "notes": []
+   "notes": [],
+   "designSet": true
   },
   {
    "name": "@intlify/shared",
@@ -394,38 +443,10 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 2,
    "warnings": [],
-   "notes": []
-  },
-  {
-   "name": "@vaadin/charts",
-   "to": "23.6.5",
-   "advisory": "GHSA-gwfx-7pfc-xg68",
-   "from": "23.6.4",
-   "answer": "UNSURE",
-   "namesTheFix": true,
-   "fixed": 1,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range",
-    "other-files"
-   ]
-  },
-  {
-   "name": "@vitest/mocker",
-   "to": "4.1.12",
-   "advisory": "GHSA-qxg6-89mg-rqv8",
-   "from": "4.1.11",
-   "answer": "NOW",
-   "namesTheFix": true,
-   "fixed": 2,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range",
-    "own-text"
-   ]
+   "notes": [],
+   "designSet": true
   },
   {
    "name": "@openclaw/msteams",
@@ -436,6 +457,7 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 2,
    "warnings": [],
    "notes": [
     "dependency-range",
@@ -448,6 +470,39 @@
    ]
   },
   {
+   "name": "@vitest/mocker",
+   "to": "4.1.12",
+   "advisory": "GHSA-qxg6-89mg-rqv8",
+   "from": "4.1.11",
+   "answer": "NOW",
+   "namesTheFix": true,
+   "fixed": 2,
+   "unread": 0,
+   "hints": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range",
+    "own-text"
+   ]
+  },
+  {
+   "name": "@vaadin/charts",
+   "to": "23.6.5",
+   "advisory": "GHSA-gwfx-7pfc-xg68",
+   "from": "23.6.4",
+   "answer": "UNSURE",
+   "namesTheFix": true,
+   "fixed": 1,
+   "unread": 0,
+   "hints": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range",
+    "other-files"
+   ],
+   "designSet": true
+  },
+  {
    "name": "@opena2a/aim-sdk",
    "to": "1.0.3",
    "advisory": "GHSA-m735-6r63-9h7q",
@@ -456,8 +511,10 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 8,
    "warnings": [],
-   "notes": []
+   "notes": [],
+   "designSet": true
   },
   {
    "name": "filecoin-pin",
@@ -468,24 +525,9 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": []
-  },
-  {
-   "name": "axios",
-   "to": "0.36.0",
-   "advisory": "GHSA-26pv-57r2-4g6r",
-   "from": "0.35.0",
-   "answer": "UNSURE",
-   "namesTheFix": true,
-   "fixed": 1,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range",
-    "dropped-dependency",
-    "env-all"
-   ]
   },
   {
    "name": "ckeditor5",
@@ -496,22 +538,30 @@
    "namesTheFix": true,
    "fixed": 2,
    "unread": 2,
+   "hints": 5,
    "warnings": [],
    "notes": [
     "dependency-range"
-   ]
+   ],
+   "designSet": true
   },
   {
-   "name": "@libp2p/crypto",
-   "to": "5.1.22",
-   "advisory": "GHSA-rvfr-cqwq-rc4j",
-   "from": "5.1.21",
-   "answer": "NOW",
+   "name": "axios",
+   "to": "0.36.0",
+   "advisory": "GHSA-26pv-57r2-4g6r",
+   "from": "0.35.0",
+   "answer": "UNSURE",
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 2,
    "warnings": [],
-   "notes": []
+   "notes": [
+    "dependency-range",
+    "dropped-dependency",
+    "env-all"
+   ],
+   "designSet": true
   },
   {
    "name": "graphql-scalars",
@@ -522,6 +572,20 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 0,
+   "warnings": [],
+   "notes": []
+  },
+  {
+   "name": "@libp2p/crypto",
+   "to": "5.1.22",
+   "advisory": "GHSA-rvfr-cqwq-rc4j",
+   "from": "5.1.21",
+   "answer": "NOW",
+   "namesTheFix": true,
+   "fixed": 1,
+   "unread": 0,
+   "hints": 1,
    "warnings": [],
    "notes": []
   },
@@ -534,11 +598,13 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": [
     "dependency-range",
     "other-files"
-   ]
+   ],
+   "designSet": true
   },
   {
    "name": "react-server-dom-turbopack",
@@ -549,6 +615,7 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 3,
    "warnings": [],
    "notes": [
     "dependency-range"
@@ -563,6 +630,7 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": [
     "dependency-range"
@@ -577,6 +645,7 @@
    "namesTheFix": true,
    "fixed": 3,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": [
     "dependency-range",
@@ -592,12 +661,14 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 17,
    "warnings": [],
    "notes": [
     "dependency-range",
     "network",
     "other-files"
-   ]
+   ],
+   "designSet": true
   },
   {
    "name": "@backstage/plugin-scaffolder-backend-module-bitbucket-server",
@@ -608,6 +679,7 @@
    "namesTheFix": true,
    "fixed": 2,
    "unread": 0,
+   "hints": 3,
    "warnings": [],
    "notes": [
     "dependency-range"
@@ -622,10 +694,12 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": [
     "dependency-range"
-   ]
+   ],
+   "designSet": true
   },
   {
    "name": "hono",
@@ -636,6 +710,7 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": []
   },
@@ -648,6 +723,7 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": [
     "dependency-range"
@@ -662,6 +738,7 @@
    "namesTheFix": true,
    "fixed": 4,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": [
     "dependency-range",
@@ -678,6 +755,7 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 4,
    "warnings": [],
    "notes": []
   },
@@ -690,6 +768,7 @@
    "namesTheFix": true,
    "fixed": 3,
    "unread": 1,
+   "hints": 0,
    "warnings": [],
    "notes": []
   },
@@ -702,6 +781,7 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": [
     "new-dependency",
@@ -718,6 +798,7 @@
    "namesTheFix": true,
    "fixed": 3,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": [
     "dependency-range",
@@ -733,6 +814,7 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 3,
    "warnings": [],
    "notes": [
     "runs-install",
@@ -750,6 +832,7 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": [
     "new-publisher",
@@ -765,6 +848,7 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 2,
    "warnings": [],
    "notes": []
   },
@@ -777,6 +861,7 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 2,
    "warnings": [],
    "notes": []
   },
@@ -789,6 +874,7 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": []
   },
@@ -801,6 +887,7 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 0,
    "warnings": [],
    "notes": [
     "runs-install",
@@ -816,6 +903,7 @@
    "namesTheFix": true,
    "fixed": 1,
    "unread": 0,
+   "hints": 3,
    "warnings": [],
    "notes": [
     "dependency-range"

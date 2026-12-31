@@ -14,6 +14,10 @@ export const ORDINARY = {
 const answered = fixes.releases.filter(r => r.answer !== 'no answer');
 /** Releases that are known to fix a published problem, one per package. `named` says how many answers name that very problem. */
 export const FIXES = { picked: fixes.releases.length, total: answered.length, now: count(answered, 'NOW'), unsure: count(answered, 'UNSURE'), wait: count(answered, 'WAIT'), named: answered.filter(r => r.namesTheFix).length };
+/** Signs of a quiet fix, counted only on releases that were not looked at while the signs were written. */
+const unseen = <T extends { designSet?: boolean }>(list: T[]) => list.filter(r => !r.designSet), hinted = (list: { hints?: number }[]) => list.filter(r => (r.hints ?? 0) > 0).length;
+const unseenFixes = unseen<{ designSet?: boolean; hints?: number }>(answered), unseenOrdinary = unseen<{ designSet?: boolean; hints?: number }>(all.filter(r => r.answer !== 'no answer'));
+export const HINTS = { fixes: unseenFixes.length, found: hinted(unseenFixes), ordinary: unseenOrdinary.length, alarms: hinted(unseenOrdinary) };
 const median = (list: number[]) => { const s = [...list].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2; };
 const STEPS: [string, number][] = [['Under 1 week', 7], ['1 to 2 weeks', 14], ['2 weeks to 1 month', 30], ['1 to 2 months', 60], ['2 to 3 months', 90], ['Over 3 months', Infinity]];
 const inStep = (list: number[], i: number) => list.filter(d => d < STEPS[i]![1] && (i === 0 || d >= STEPS[i - 1]![1])).length;

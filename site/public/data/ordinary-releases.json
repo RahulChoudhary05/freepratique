@@ -1,10 +1,10 @@
 {
- "measured": "2026-12-29",
+ "measured": "2026-12-31",
  "about": "Ordinary npm releases, picked at random. Advisory lookups were off.",
  "count": {
   "UNSURE": 72,
-  "WAIT": 3,
-  "ROUTINE": 3
+  "ROUTINE": 3,
+  "WAIT": 3
  },
  "releases": [
   {
@@ -12,431 +12,170 @@
    "from": "4.0.5",
    "to": "4.0.6",
    "answer": "UNSURE",
-   "seconds": 1.8,
+   "seconds": 3.3,
    "changes": 45,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
-   "notes": []
-  },
-  {
-   "name": "hono",
-   "from": "4.8.2",
-   "to": "4.8.3",
-   "answer": "UNSURE",
-   "seconds": 2.7,
-   "changes": 6,
-   "unread": 0,
-   "warnings": [],
-   "notes": []
-  },
-  {
-   "name": "@opentelemetry/instrumentation-mysql2",
-   "from": "0.70.0",
-   "to": "0.71.0",
-   "answer": "UNSURE",
-   "seconds": 1.4,
-   "changes": 0,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range"
-   ]
+   "notes": [],
+   "designSet": true
   },
   {
    "name": "@opentelemetry/instrumentation-cassandra-driver",
    "from": "0.56.0",
    "to": "0.57.0",
    "answer": "UNSURE",
-   "seconds": 1.2,
+   "seconds": 3.2,
    "changes": 0,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
    "notes": [
     "dependency-range"
-   ]
-  },
-  {
-   "name": "@opennextjs/cloudflare",
-   "from": "0.3.8",
-   "to": "0.3.9",
-   "answer": "WAIT",
-   "seconds": 1.4,
-   "changes": 20,
-   "unread": 0,
-   "warnings": [
-    "installs \"@opennextjs/aws\" from outside the npm registry"
    ],
-   "notes": [
-    "dependency-range",
-    "other-files"
-   ]
+   "designSet": true
   },
   {
    "name": "systeminformation",
    "from": "5.33.8",
    "to": "5.33.9",
    "answer": "UNSURE",
-   "seconds": 1.6,
+   "seconds": 3.4,
    "changes": 20,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
-   "notes": []
-  },
-  {
-   "name": "@highcharts/grid-lite",
-   "from": "1.3.0",
-   "to": "1.4.0",
-   "answer": "UNSURE",
-   "seconds": 4.3,
-   "changes": 132,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "new-publisher",
-    "other-files"
-   ]
-  },
-  {
-   "name": "@hapi/content",
-   "from": "6.0.0",
-   "to": "6.0.1",
-   "answer": "UNSURE",
-   "seconds": 2.5,
-   "changes": 3,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "new-publisher"
-   ]
-  },
-  {
-   "name": "isomorphic-git",
-   "from": "1.43.1",
-   "to": "1.43.2",
-   "answer": "UNSURE",
-   "seconds": 4.2,
-   "changes": 5,
-   "unread": 0,
-   "warnings": [],
-   "notes": []
+   "notes": [],
+   "designSet": true
   },
   {
    "name": "@backstage/plugin-scaffolder-backend-module-gitlab",
    "from": "0.12.3",
    "to": "0.12.4",
    "answer": "UNSURE",
-   "seconds": 4.3,
+   "seconds": 3.6,
    "changes": 4,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
    "notes": [
     "dependency-range"
-   ]
-  },
-  {
-   "name": "@payloadcms/plugin-multi-tenant",
-   "from": "3.67.0",
-   "to": "3.68.0",
-   "answer": "UNSURE",
-   "seconds": 1.5,
-   "changes": 2,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range"
-   ]
-  },
-  {
-   "name": "@sveltejs/kit",
-   "from": "2.46.0",
-   "to": "2.46.1",
-   "answer": "UNSURE",
-   "seconds": 1.8,
-   "changes": 17,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "other-files"
-   ]
-  },
-  {
-   "name": "@payloadcms/plugin-form-builder",
-   "from": "3.15.1",
-   "to": "3.16.0",
-   "answer": "UNSURE",
-   "seconds": 1.4,
-   "changes": 0,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range"
-   ]
-  },
-  {
-   "name": "undici",
-   "from": "8.0.1",
-   "to": "8.0.2",
-   "answer": "UNSURE",
-   "seconds": 1.2,
-   "changes": 11,
-   "unread": 0,
-   "warnings": [],
-   "notes": []
-  },
-  {
-   "name": "@payloadcms/db-d1-sqlite",
-   "from": "3.64.0",
-   "to": "3.65.0",
-   "answer": "UNSURE",
-   "seconds": 1.4,
-   "changes": 1,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range"
-   ]
+   ],
+   "designSet": true
   },
   {
    "name": "parse-server",
    "from": "8.6.58",
    "to": "8.6.59",
    "answer": "UNSURE",
-   "seconds": 2.6,
+   "seconds": 4.8,
    "changes": 5,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
    "notes": [
     "runs-install"
-   ]
+   ],
+   "designSet": true
   },
   {
-   "name": "re2js",
-   "from": "2.5.0",
-   "to": "2.6.0",
+   "name": "@payloadcms/plugin-form-builder",
+   "from": "3.15.1",
+   "to": "3.16.0",
    "answer": "UNSURE",
-   "seconds": 2.1,
-   "changes": 3,
+   "seconds": 7.1,
+   "changes": 0,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
-   "notes": []
+   "notes": [
+    "dependency-range"
+   ],
+   "designSet": true
   },
   {
    "name": "@sylphx/pdf-reader-mcp",
    "from": "1.0.0",
    "to": "1.1.0",
    "answer": "UNSURE",
-   "seconds": 1.3,
+   "seconds": 3,
    "changes": 42,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
-   "notes": []
-  },
-  {
-   "name": "@openclaw/feishu",
-   "from": "2026.12.15",
-   "to": "2026.12.16",
-   "answer": "UNSURE",
-   "seconds": 18.5,
-   "changes": 15,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range",
-    "package-field",
-    "moved-code",
-    "other-files"
-   ]
-  },
-  {
-   "name": "glob",
-   "from": "15.0.5",
-   "to": "15.0.6",
-   "answer": "UNSURE",
-   "seconds": 1.2,
-   "changes": 190,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range"
-   ]
-  },
-  {
-   "name": "@storybook/core-server",
-   "from": "8.6.17",
-   "to": "8.6.18",
-   "answer": "ROUTINE",
-   "seconds": 14.4,
-   "changes": 0,
-   "unread": 0,
-   "warnings": [],
-   "notes": []
+   "notes": [],
+   "designSet": true
   },
   {
    "name": "@waline/vercel",
    "from": "1.41.5",
    "to": "1.41.6",
    "answer": "UNSURE",
-   "seconds": 1.5,
+   "seconds": 3.3,
    "changes": 0,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
    "notes": [
     "other-files"
-   ]
-  },
-  {
-   "name": "@backstage/plugin-auth-backend-module-oidc-provider",
-   "from": "0.4.5",
-   "to": "0.4.6",
-   "answer": "UNSURE",
-   "seconds": 1.5,
-   "changes": 0,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range"
-   ]
-  },
-  {
-   "name": "nuxt-og-image",
-   "from": "7.0.6",
-   "to": "7.0.7",
-   "answer": "UNSURE",
-   "seconds": 1.7,
-   "changes": 15,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range",
-    "moved-code",
-    "other-files"
-   ]
+   ],
+   "designSet": true
   },
   {
    "name": "node-opcua-server",
    "from": "2.187.20",
    "to": "2.187.21",
    "answer": "UNSURE",
-   "seconds": 2.7,
+   "seconds": 6.5,
    "changes": 4,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
    "notes": [
     "dependency-range"
-   ]
-  },
-  {
-   "name": "astro",
-   "from": "5.14.5",
-   "to": "5.14.6",
-   "answer": "UNSURE",
-   "seconds": 2,
-   "changes": 78,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "new-publisher",
-    "moved-code",
-    "other-files"
-   ]
-  },
-  {
-   "name": "@backstage/plugin-scaffolder-backend",
-   "from": "1.31.0",
-   "to": "1.32.0",
-   "answer": "UNSURE",
-   "seconds": 3.2,
-   "changes": 52,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range"
-   ]
-  },
-  {
-   "name": "dd-trace",
-   "from": "5.63.2",
-   "to": "5.63.3",
-   "answer": "UNSURE",
-   "seconds": 1.9,
-   "changes": 3,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "runs-install"
-   ]
+   ],
+   "designSet": true
   },
   {
    "name": "@simple-git/argv-parser",
    "from": "1.0.3",
    "to": "1.1.0",
    "answer": "UNSURE",
-   "seconds": 2.1,
+   "seconds": 4.2,
    "changes": 79,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
    "notes": [
     "dependency-range",
+    "deprecated",
     "new-publisher"
-   ]
+   ],
+   "designSet": true
   },
   {
    "name": "mongodb",
    "from": "7.9.1",
    "to": "7.10.0",
    "answer": "UNSURE",
-   "seconds": 1.9,
+   "seconds": 5.4,
    "changes": 42,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
    "notes": [
     "dependency-range"
-   ]
-  },
-  {
-   "name": "@backstage/plugin-scaffolder-backend-module-github",
-   "from": "0.8.1",
-   "to": "0.8.2",
-   "answer": "UNSURE",
-   "seconds": 2.6,
-   "changes": 1,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range"
-   ]
-  },
-  {
-   "name": "postal-mime",
-   "from": "4.0.8",
-   "to": "4.0.9",
-   "answer": "UNSURE",
-   "seconds": 0.6,
-   "changes": 31,
-   "unread": 0,
-   "warnings": [],
-   "notes": []
-  },
-  {
-   "name": "@ohif/extension-dicom-pdf",
-   "from": "3.12.3",
-   "to": "3.12.4",
-   "answer": "UNSURE",
-   "seconds": 1.7,
-   "changes": 0,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range"
-   ]
+   ],
+   "designSet": true
   },
   {
    "name": "whatsapp-api-js",
    "from": "5.0.0",
    "to": "5.1.0",
    "answer": "UNSURE",
-   "seconds": 0.6,
+   "seconds": 5.3,
    "changes": 2,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
    "notes": [
@@ -444,76 +183,13 @@
    ]
   },
   {
-   "name": "node-forge",
-   "from": "1.3.3",
-   "to": "1.4.0",
-   "answer": "UNSURE",
-   "seconds": 2.7,
-   "changes": 44,
-   "unread": 0,
-   "warnings": [],
-   "notes": []
-  },
-  {
-   "name": "mongoose",
-   "from": "8.15.1",
-   "to": "8.15.2",
-   "answer": "UNSURE",
-   "seconds": 6.4,
-   "changes": 3006,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "own-text"
-   ]
-  },
-  {
-   "name": "@connorbritain/mssql-mcp-reader",
-   "from": "0.5.1",
-   "to": "0.6.0",
-   "answer": "ROUTINE",
-   "seconds": 4.4,
-   "changes": 0,
-   "unread": 0,
-   "warnings": [],
-   "notes": []
-  },
-  {
-   "name": "html-minifier",
-   "from": "5.5.0",
-   "to": "5.5.1",
-   "answer": "UNSURE",
-   "seconds": 1.4,
-   "changes": 10,
-   "unread": 0,
-   "warnings": [],
-   "notes": []
-  },
-  {
-   "name": "@openclaw/msteams",
-   "from": "2026.12.3",
-   "to": "2026.10.35",
-   "answer": "UNSURE",
-   "seconds": 2.7,
-   "changes": 404,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range",
-    "package-field",
-    "network",
-    "env",
-    "moved-code",
-    "other-files"
-   ]
-  },
-  {
    "name": "@hono/aws-lambda",
    "from": "1.0.3",
    "to": "1.0.4",
    "answer": "UNSURE",
-   "seconds": 1.3,
+   "seconds": 4.1,
    "changes": 1,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
    "notes": [
@@ -521,47 +197,25 @@
    ]
   },
   {
-   "name": "happy-dom",
-   "from": "17.2.1",
-   "to": "17.2.2",
-   "answer": "UNSURE",
-   "seconds": 7.1,
-   "changes": 1,
-   "unread": 1,
-   "warnings": [],
-   "notes": []
-  },
-  {
-   "name": "@bitcoin-js/tiny-secp256k1-asmjs",
-   "from": "2.2.3",
-   "to": "2.2.4",
-   "answer": "UNSURE",
-   "seconds": 12.3,
-   "changes": 49,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "encoded-blob"
-   ]
-  },
-  {
-   "name": "mariadb",
-   "from": "3.4.0",
-   "to": "3.4.1",
-   "answer": "UNSURE",
-   "seconds": 1.3,
-   "changes": 189,
-   "unread": 0,
-   "warnings": [],
-   "notes": []
-  },
-  {
-   "name": "@vitest/ui",
-   "from": "4.0.12",
-   "to": "4.0.13",
-   "answer": "UNSURE",
-   "seconds": 2.2,
+   "name": "@connorbritain/mssql-mcp-reader",
+   "from": "0.5.1",
+   "to": "0.6.0",
+   "answer": "ROUTINE",
+   "seconds": 4.2,
    "changes": 0,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": []
+  },
+  {
+   "name": "@opentelemetry/instrumentation-mongoose",
+   "from": "0.57.0",
+   "to": "0.58.0",
+   "answer": "UNSURE",
+   "seconds": 2,
+   "changes": 0,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
    "notes": [
@@ -569,12 +223,13 @@
    ]
   },
   {
-   "name": "@opentelemetry/instrumentation-mongoose",
-   "from": "0.57.0",
-   "to": "0.58.0",
+   "name": "node-opcua",
+   "from": "2.173.1",
+   "to": "2.174.0",
    "answer": "UNSURE",
-   "seconds": 0.6,
+   "seconds": 2.6,
    "changes": 0,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
    "notes": [
@@ -586,8 +241,9 @@
    "from": "9.30.0",
    "to": "9.32.0",
    "answer": "UNSURE",
-   "seconds": 45.9,
+   "seconds": 59.3,
    "changes": 35293,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
    "notes": [
@@ -598,175 +254,31 @@
    ]
   },
   {
-   "name": "mem0ai",
-   "from": "2.4.2",
-   "to": "2.4.3",
-   "answer": "UNSURE",
-   "seconds": 1.8,
-   "changes": 12,
-   "unread": 0,
-   "warnings": [],
-   "notes": []
-  },
-  {
-   "name": "node-opcua",
-   "from": "2.173.1",
-   "to": "2.174.0",
-   "answer": "UNSURE",
-   "seconds": 0.8,
-   "changes": 0,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range"
-   ]
-  },
-  {
-   "name": "music-metadata",
-   "from": "13.6.2",
-   "to": "13.6.3",
-   "answer": "UNSURE",
-   "seconds": 4.9,
-   "changes": 126,
-   "unread": 0,
-   "warnings": [],
-   "notes": []
-  },
-  {
-   "name": "nuxt",
-   "from": "4.6.4",
-   "to": "4.7.0",
-   "answer": "WAIT",
-   "seconds": 6.3,
-   "changes": 1609,
-   "unread": 5,
-   "warnings": [
-    "adds the dependency \"@nuxt/nitro-v3-server\", which was only 6 days old at the time"
-   ],
-   "notes": [
-    "dependency-range",
-    "new-dependency",
-    "dropped-dependency",
-    "package-field",
-    "env",
-    "secret-env",
-    "moved-code",
-    "other-files"
-   ]
-  },
-  {
-   "name": "js-toml",
-   "from": "1.2.1",
-   "to": "1.2.2",
-   "answer": "UNSURE",
-   "seconds": 0.9,
-   "changes": 256,
-   "unread": 0,
-   "warnings": [],
-   "notes": []
-  },
-  {
    "name": "@intlify/core",
    "from": "11.1.5",
    "to": "11.1.6",
    "answer": "UNSURE",
-   "seconds": 2.4,
+   "seconds": 57.8,
    "changes": 0,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
    "notes": [
     "dependency-range"
    ]
-  },
-  {
-   "name": "@astrojs/svelte",
-   "from": "7.2.0",
-   "to": "7.2.1",
-   "answer": "UNSURE",
-   "seconds": 1.9,
-   "changes": 0,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range",
-    "new-publisher"
-   ]
-  },
-  {
-   "name": "compression",
-   "from": "1.7.5",
-   "to": "1.8.0",
-   "answer": "UNSURE",
-   "seconds": 0.5,
-   "changes": 12,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "new-publisher"
-   ]
-  },
-  {
-   "name": "@sveltejs/adapter-cloudflare",
-   "from": "10.0.1",
-   "to": "10.0.2",
-   "answer": "UNSURE",
-   "seconds": 1.4,
-   "changes": 48,
-   "unread": 0,
-   "warnings": [],
-   "notes": []
   },
   {
    "name": "@nuxt/webpack-builder",
    "from": "3.17.1",
    "to": "3.17.2",
    "answer": "UNSURE",
-   "seconds": 1.5,
+   "seconds": 3.2,
    "changes": 0,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
    "notes": [
     "dependency-range"
-   ]
-  },
-  {
-   "name": "@opentelemetry/instrumentation-knex",
-   "from": "0.50.1",
-   "to": "0.50.2",
-   "answer": "ROUTINE",
-   "seconds": 1.1,
-   "changes": 0,
-   "unread": 0,
-   "warnings": [],
-   "notes": []
-  },
-  {
-   "name": "storyblok-backup",
-   "from": "0.5.0",
-   "to": "0.6.0",
-   "answer": "UNSURE",
-   "seconds": 1.2,
-   "changes": 2,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "package-field",
-    "moved-code",
-    "other-files"
-   ]
-  },
-  {
-   "name": "@a2ui/web_core",
-   "from": "0.10.7",
-   "to": "0.11.0",
-   "answer": "UNSURE",
-   "seconds": 3,
-   "changes": 538,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "new-dependency",
-    "other-files"
    ]
   },
   {
@@ -774,8 +286,9 @@
    "from": "7.0.0",
    "to": "7.0.1",
    "answer": "UNSURE",
-   "seconds": 0.9,
+   "seconds": 3.4,
    "changes": 29,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
    "notes": [
@@ -783,42 +296,17 @@
    ]
   },
   {
-   "name": "vite",
-   "from": "8.0.7",
-   "to": "8.0.8",
+   "name": "@a2ui/web_core",
+   "from": "0.10.7",
+   "to": "0.11.0",
    "answer": "UNSURE",
-   "seconds": 6.5,
-   "changes": 4,
+   "seconds": 5.6,
+   "changes": 538,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
    "notes": [
-    "dependency-range",
-    "own-text"
-   ]
-  },
-  {
-   "name": "@modelcontextprotocol/express",
-   "from": "2.0.0",
-   "to": "2.0.1",
-   "answer": "UNSURE",
-   "seconds": 5.4,
-   "changes": 2,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range"
-   ]
-  },
-  {
-   "name": "@fastify/busboy",
-   "from": "3.2.4",
-   "to": "3.2.5",
-   "answer": "UNSURE",
-   "seconds": 1.2,
-   "changes": 11,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
+    "new-dependency",
     "other-files"
    ]
   },
@@ -827,8 +315,9 @@
    "from": "1.1.0",
    "to": "1.2.0",
    "answer": "UNSURE",
-   "seconds": 1.6,
+   "seconds": 3.4,
    "changes": 2,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
    "notes": [
@@ -836,39 +325,13 @@
    ]
   },
   {
-   "name": "body-parser",
-   "from": "1.20.6",
-   "to": "1.20.8",
+   "name": "@libp2p/crypto",
+   "from": "5.1.17",
+   "to": "5.1.18",
    "answer": "UNSURE",
-   "seconds": 0.2,
-   "changes": 0,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range",
-    "new-publisher"
-   ]
-  },
-  {
-   "name": "@sentry/nextjs",
-   "from": "10.69.0",
-   "to": "10.70.0",
-   "answer": "UNSURE",
-   "seconds": 1.7,
-   "changes": 11,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range"
-   ]
-  },
-  {
-   "name": "undici",
-   "from": "8.13.1",
-   "to": "8.14.0",
-   "answer": "UNSURE",
-   "seconds": 2.7,
-   "changes": 30,
+   "seconds": 3.6,
+   "changes": 2,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
    "notes": []
@@ -878,8 +341,9 @@
    "from": "2026.9.5",
    "to": "2026.7.34",
    "answer": "WAIT",
-   "seconds": 39.5,
+   "seconds": 35.7,
    "changes": 8560,
+   "hints": 0,
    "unread": 13,
    "warnings": [
     "adds a \"postinstall\" script of a package it ships inside, which can run by itself during install"
@@ -896,83 +360,18 @@
    ]
   },
   {
-   "name": "@frontmcp/sdk",
-   "from": "0.11.1",
-   "to": "0.11.2",
-   "answer": "UNSURE",
-   "seconds": 39.4,
-   "changes": 0,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range",
-    "other-files"
-   ]
-  },
-  {
-   "name": "react-router",
-   "from": "6.30.5",
-   "to": "6.30.6",
-   "answer": "UNSURE",
-   "seconds": 2.6,
-   "changes": 0,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range"
-   ]
-  },
-  {
-   "name": "@libp2p/crypto",
-   "from": "5.1.17",
-   "to": "5.1.18",
-   "answer": "UNSURE",
-   "seconds": 6.7,
-   "changes": 2,
-   "unread": 0,
-   "warnings": [],
-   "notes": []
-  },
-  {
-   "name": "@microsoft/aspire-cli",
-   "from": "13.5.0",
-   "to": "13.5.1",
-   "answer": "UNSURE",
-   "seconds": 1.3,
-   "changes": 0,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "runs-install",
-    "install-file",
-    "dependency-range"
-   ]
-  },
-  {
    "name": "@nuxt/content",
    "from": "3.8.1",
    "to": "3.8.2",
    "answer": "UNSURE",
-   "seconds": 2.4,
+   "seconds": 33.8,
    "changes": 0,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
    "notes": [
     "dependency-range",
     "other-files"
-   ]
-  },
-  {
-   "name": "@modelcontextprotocol/hono",
-   "from": "2.0.1",
-   "to": "2.0.2",
-   "answer": "UNSURE",
-   "seconds": 2.2,
-   "changes": 0,
-   "unread": 0,
-   "warnings": [],
-   "notes": [
-    "dependency-range"
    ]
   },
   {
@@ -980,8 +379,9 @@
    "from": "6.6.4",
    "to": "6.6.5",
    "answer": "UNSURE",
-   "seconds": 0.4,
+   "seconds": 3.1,
    "changes": 6,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
    "notes": [
@@ -991,12 +391,348 @@
    ]
   },
   {
-   "name": "@graphql-tools/executor-legacy-ws",
-   "from": "1.1.12",
-   "to": "1.1.13",
+   "name": "hono",
+   "from": "4.8.2",
+   "to": "4.8.3",
    "answer": "UNSURE",
-   "seconds": 1.5,
+   "seconds": 4.1,
+   "changes": 6,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [],
+   "designSet": true
+  },
+  {
+   "name": "@opennextjs/cloudflare",
+   "from": "0.3.8",
+   "to": "0.3.9",
+   "answer": "WAIT",
+   "seconds": 4.3,
+   "changes": 20,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [
+    "installs \"@opennextjs/aws\" from outside the npm registry"
+   ],
+   "notes": [
+    "dependency-range",
+    "other-files"
+   ],
+   "designSet": true
+  },
+  {
+   "name": "@hapi/content",
+   "from": "6.0.0",
+   "to": "6.0.1",
+   "answer": "UNSURE",
+   "seconds": 2.8,
+   "changes": 3,
+   "hints": 1,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "new-publisher"
+   ],
+   "designSet": true
+  },
+  {
+   "name": "@payloadcms/plugin-multi-tenant",
+   "from": "3.67.0",
+   "to": "3.68.0",
+   "answer": "UNSURE",
+   "seconds": 3.5,
+   "changes": 2,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range"
+   ],
+   "designSet": true
+  },
+  {
+   "name": "undici",
+   "from": "8.0.1",
+   "to": "8.0.2",
+   "answer": "UNSURE",
+   "seconds": 2.8,
+   "changes": 11,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [],
+   "designSet": true
+  },
+  {
+   "name": "@storybook/core-server",
+   "from": "8.6.17",
+   "to": "8.6.18",
+   "answer": "ROUTINE",
+   "seconds": 5,
    "changes": 0,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": []
+  },
+  {
+   "name": "@backstage/plugin-auth-backend-module-oidc-provider",
+   "from": "0.4.5",
+   "to": "0.4.6",
+   "answer": "UNSURE",
+   "seconds": 3,
+   "changes": 0,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range"
+   ]
+  },
+  {
+   "name": "@backstage/plugin-scaffolder-backend",
+   "from": "1.31.0",
+   "to": "1.32.0",
+   "answer": "UNSURE",
+   "seconds": 4.5,
+   "changes": 52,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range"
+   ]
+  },
+  {
+   "name": "@openclaw/feishu",
+   "from": "2026.12.15",
+   "to": "2026.12.16",
+   "answer": "UNSURE",
+   "seconds": 35.5,
+   "changes": 15,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range",
+    "package-field",
+    "moved-code",
+    "other-files"
+   ]
+  },
+  {
+   "name": "dd-trace",
+   "from": "5.63.2",
+   "to": "5.63.3",
+   "answer": "UNSURE",
+   "seconds": 23.6,
+   "changes": 3,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "runs-install"
+   ]
+  },
+  {
+   "name": "node-forge",
+   "from": "1.3.3",
+   "to": "1.4.0",
+   "answer": "UNSURE",
+   "seconds": 6.1,
+   "changes": 44,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": []
+  },
+  {
+   "name": "@ohif/extension-dicom-pdf",
+   "from": "3.12.3",
+   "to": "3.12.4",
+   "answer": "UNSURE",
+   "seconds": 8.7,
+   "changes": 0,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range"
+   ]
+  },
+  {
+   "name": "happy-dom",
+   "from": "17.2.1",
+   "to": "17.2.2",
+   "answer": "UNSURE",
+   "seconds": 12.1,
+   "changes": 1,
+   "hints": 0,
+   "unread": 1,
+   "warnings": [],
+   "notes": []
+  },
+  {
+   "name": "@openclaw/msteams",
+   "from": "2026.12.3",
+   "to": "2026.10.35",
+   "answer": "UNSURE",
+   "seconds": 13.7,
+   "changes": 404,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range",
+    "package-field",
+    "network",
+    "env",
+    "moved-code",
+    "other-files"
+   ]
+  },
+  {
+   "name": "mariadb",
+   "from": "3.4.0",
+   "to": "3.4.1",
+   "answer": "UNSURE",
+   "seconds": 4.3,
+   "changes": 189,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": []
+  },
+  {
+   "name": "mem0ai",
+   "from": "2.4.2",
+   "to": "2.4.3",
+   "answer": "UNSURE",
+   "seconds": 3.7,
+   "changes": 12,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": []
+  },
+  {
+   "name": "music-metadata",
+   "from": "13.6.2",
+   "to": "13.6.3",
+   "answer": "UNSURE",
+   "seconds": 4.2,
+   "changes": 126,
+   "hints": 2,
+   "unread": 0,
+   "warnings": [],
+   "notes": []
+  },
+  {
+   "name": "@astrojs/svelte",
+   "from": "7.2.0",
+   "to": "7.2.1",
+   "answer": "UNSURE",
+   "seconds": 3.4,
+   "changes": 0,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range",
+    "new-publisher"
+   ]
+  },
+  {
+   "name": "storyblok-backup",
+   "from": "0.5.0",
+   "to": "0.6.0",
+   "answer": "UNSURE",
+   "seconds": 2.4,
+   "changes": 2,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "package-field",
+    "moved-code",
+    "other-files"
+   ]
+  },
+  {
+   "name": "@sveltejs/adapter-cloudflare",
+   "from": "10.0.1",
+   "to": "10.0.2",
+   "answer": "UNSURE",
+   "seconds": 2.9,
+   "changes": 48,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": []
+  },
+  {
+   "name": "@sentry/nextjs",
+   "from": "10.69.0",
+   "to": "10.70.0",
+   "answer": "UNSURE",
+   "seconds": 3.3,
+   "changes": 11,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range"
+   ]
+  },
+  {
+   "name": "@modelcontextprotocol/express",
+   "from": "2.0.0",
+   "to": "2.0.1",
+   "answer": "UNSURE",
+   "seconds": 4,
+   "changes": 2,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range"
+   ]
+  },
+  {
+   "name": "undici",
+   "from": "8.13.1",
+   "to": "8.14.0",
+   "answer": "UNSURE",
+   "seconds": 3.6,
+   "changes": 30,
+   "hints": 1,
+   "unread": 0,
+   "warnings": [],
+   "notes": []
+  },
+  {
+   "name": "react-router",
+   "from": "6.30.5",
+   "to": "6.30.6",
+   "answer": "UNSURE",
+   "seconds": 4,
+   "changes": 0,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range"
+   ]
+  },
+  {
+   "name": "@modelcontextprotocol/hono",
+   "from": "2.0.1",
+   "to": "2.0.2",
+   "answer": "UNSURE",
+   "seconds": 2.8,
+   "changes": 0,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
    "notes": [
@@ -1008,8 +744,379 @@
    "from": "2.184.0",
    "to": "2.184.1",
    "answer": "UNSURE",
-   "seconds": 3.5,
+   "seconds": 4.1,
    "changes": 0,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range"
+   ]
+  },
+  {
+   "name": "@opentelemetry/instrumentation-mysql2",
+   "from": "0.70.0",
+   "to": "0.71.0",
+   "answer": "UNSURE",
+   "seconds": 2.5,
+   "changes": 0,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range"
+   ],
+   "designSet": true
+  },
+  {
+   "name": "@highcharts/grid-lite",
+   "from": "1.3.0",
+   "to": "1.4.0",
+   "answer": "UNSURE",
+   "seconds": 6.7,
+   "changes": 132,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "new-publisher",
+    "other-files"
+   ],
+   "designSet": true
+  },
+  {
+   "name": "isomorphic-git",
+   "from": "1.43.1",
+   "to": "1.43.2",
+   "answer": "UNSURE",
+   "seconds": 9.7,
+   "changes": 5,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [],
+   "designSet": true
+  },
+  {
+   "name": "@sveltejs/kit",
+   "from": "2.46.0",
+   "to": "2.46.1",
+   "answer": "UNSURE",
+   "seconds": 5.9,
+   "changes": 17,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "other-files"
+   ],
+   "designSet": true
+  },
+  {
+   "name": "@payloadcms/db-d1-sqlite",
+   "from": "3.64.0",
+   "to": "3.65.0",
+   "answer": "UNSURE",
+   "seconds": 2.9,
+   "changes": 1,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range"
+   ],
+   "designSet": true
+  },
+  {
+   "name": "re2js",
+   "from": "2.5.0",
+   "to": "2.6.0",
+   "answer": "UNSURE",
+   "seconds": 3.7,
+   "changes": 3,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [],
+   "designSet": true
+  },
+  {
+   "name": "glob",
+   "from": "15.0.5",
+   "to": "15.0.6",
+   "answer": "UNSURE",
+   "seconds": 4.7,
+   "changes": 190,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range"
+   ],
+   "designSet": true
+  },
+  {
+   "name": "nuxt-og-image",
+   "from": "7.0.6",
+   "to": "7.0.7",
+   "answer": "UNSURE",
+   "seconds": 4.7,
+   "changes": 15,
+   "hints": 1,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range",
+    "moved-code",
+    "other-files"
+   ],
+   "designSet": true
+  },
+  {
+   "name": "@backstage/plugin-scaffolder-backend-module-github",
+   "from": "0.8.1",
+   "to": "0.8.2",
+   "answer": "UNSURE",
+   "seconds": 3.8,
+   "changes": 1,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range"
+   ],
+   "designSet": true
+  },
+  {
+   "name": "astro",
+   "from": "5.14.5",
+   "to": "5.14.6",
+   "answer": "UNSURE",
+   "seconds": 7.1,
+   "changes": 78,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "new-publisher",
+    "moved-code",
+    "other-files"
+   ],
+   "designSet": true
+  },
+  {
+   "name": "postal-mime",
+   "from": "4.0.8",
+   "to": "4.0.9",
+   "answer": "UNSURE",
+   "seconds": 4.6,
+   "changes": 31,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [],
+   "designSet": true
+  },
+  {
+   "name": "mongoose",
+   "from": "8.15.1",
+   "to": "8.15.2",
+   "answer": "UNSURE",
+   "seconds": 10.9,
+   "changes": 3006,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "own-text"
+   ],
+   "designSet": true
+  },
+  {
+   "name": "html-minifier",
+   "from": "5.5.0",
+   "to": "5.5.1",
+   "answer": "UNSURE",
+   "seconds": 9.1,
+   "changes": 10,
+   "hints": 4,
+   "unread": 0,
+   "warnings": [],
+   "notes": [],
+   "designSet": true
+  },
+  {
+   "name": "@bitcoin-js/tiny-secp256k1-asmjs",
+   "from": "2.2.3",
+   "to": "2.2.4",
+   "answer": "UNSURE",
+   "seconds": 12.5,
+   "changes": 49,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "encoded-blob"
+   ]
+  },
+  {
+   "name": "@vitest/ui",
+   "from": "4.0.12",
+   "to": "4.0.13",
+   "answer": "UNSURE",
+   "seconds": 13.3,
+   "changes": 0,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range"
+   ]
+  },
+  {
+   "name": "js-toml",
+   "from": "1.2.1",
+   "to": "1.2.2",
+   "answer": "UNSURE",
+   "seconds": 7.2,
+   "changes": 256,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": []
+  },
+  {
+   "name": "nuxt",
+   "from": "4.6.4",
+   "to": "4.7.0",
+   "answer": "WAIT",
+   "seconds": 8.9,
+   "changes": 1609,
+   "hints": 0,
+   "unread": 5,
+   "warnings": [
+    "adds the dependency \"@nuxt/nitro-v3-server\", which was only 6 days old at the time"
+   ],
+   "notes": [
+    "dependency-range",
+    "new-dependency",
+    "dropped-dependency",
+    "package-field",
+    "env",
+    "secret-env",
+    "moved-code",
+    "other-files"
+   ]
+  },
+  {
+   "name": "compression",
+   "from": "1.7.5",
+   "to": "1.8.0",
+   "answer": "UNSURE",
+   "seconds": 2.1,
+   "changes": 12,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "new-publisher"
+   ]
+  },
+  {
+   "name": "@opentelemetry/instrumentation-knex",
+   "from": "0.50.1",
+   "to": "0.50.2",
+   "answer": "ROUTINE",
+   "seconds": 2.2,
+   "changes": 0,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": []
+  },
+  {
+   "name": "@fastify/busboy",
+   "from": "3.2.4",
+   "to": "3.2.5",
+   "answer": "UNSURE",
+   "seconds": 3,
+   "changes": 11,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "other-files"
+   ]
+  },
+  {
+   "name": "body-parser",
+   "from": "1.20.6",
+   "to": "1.20.8",
+   "answer": "UNSURE",
+   "seconds": 2,
+   "changes": 0,
+   "hints": 1,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range",
+    "new-publisher"
+   ]
+  },
+  {
+   "name": "vite",
+   "from": "8.0.7",
+   "to": "8.0.8",
+   "answer": "UNSURE",
+   "seconds": 12.8,
+   "changes": 4,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range",
+    "own-text"
+   ]
+  },
+  {
+   "name": "@frontmcp/sdk",
+   "from": "0.11.1",
+   "to": "0.11.2",
+   "answer": "UNSURE",
+   "seconds": 9.6,
+   "changes": 0,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "dependency-range",
+    "other-files"
+   ]
+  },
+  {
+   "name": "@microsoft/aspire-cli",
+   "from": "13.5.0",
+   "to": "13.5.1",
+   "answer": "UNSURE",
+   "seconds": 4,
+   "changes": 0,
+   "hints": 0,
+   "unread": 0,
+   "warnings": [],
+   "notes": [
+    "runs-install",
+    "install-file",
+    "dependency-range"
+   ]
+  },
+  {
+   "name": "@graphql-tools/executor-legacy-ws",
+   "from": "1.1.12",
+   "to": "1.1.13",
+   "answer": "UNSURE",
+   "seconds": 3.3,
+   "changes": 0,
+   "hints": 0,
    "unread": 0,
    "warnings": [],
    "notes": [
@@ -1021,8 +1128,9 @@
    "from": "0.60.0",
    "to": "0.59.2",
    "answer": "UNSURE",
-   "seconds": 29.4,
+   "seconds": 24.8,
    "changes": 8820,
+   "hints": 13,
    "unread": 0,
    "warnings": [],
    "notes": []

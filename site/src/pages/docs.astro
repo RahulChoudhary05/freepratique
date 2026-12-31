@@ -3,16 +3,32 @@ import Code from '../components/Code.astro';
 import Flag from '../components/Flag.astro';
 import Page from '../layouts/Page.astro';
 import { REPO } from '../author.ts';
-const toc = [['start', 'Quick start'], ['on-this-site', 'On this site'], ['shortcuts', 'Shortcuts'], ['command-line', 'Command line'], ['exit-codes', 'Exit codes'], ['json', 'JSON result'], ['library', 'As a library']] as const;
+const toc = [['start', 'Quick start'], ['on-this-site', 'On this site'], ['shortcuts', 'Shortcuts'], ['command-line', 'Command line'], ['lockfile', 'A whole lockfile'], ['action', 'GitHub Action'], ['exit-codes', 'Exit codes'], ['json', 'JSON result'], ['library', 'As a library']] as const;
 const run = 'npx freepratique check tinypool 2.1.1 2.1.2';
-// Real output of the command above, copied from a run on 29 December 2026. Only the colours are missing.
+// Real output of the command above, copied from a run on 31 December 2026. Only the colours are missing.
 const output = `$ ${run}
 
  NOW   tinypool  2.1.1 → 2.1.2
   It fixes 1 published security problem, and no warning signs were found.
+  2.1.2 was published 4 months ago.
 
   Security problems this version fixes
   • GHSA-85c8-ppgw-ccpr (critical)  Tinypool: Prototype Pollution Gadget to RCE in run() options
+
+  Looks like part of a security fix
+  ◆ ThreadPool.recycleWorkers now guards against changes to the prototype of every object
+      dist/index.js:683
+      const options = withNullPrototype(_options);
+  ◆ Tinypool.constructor now guards against changes to the prototype of every object
+      dist/index.js:701
+      const options = withNullPrototype(_options);
+  ◆ Tinypool.run now guards against changes to the prototype of every object
+      dist/index.js:712
+      transferList, filename, name, signal, runtime, channel } = withNullPrototype(options);
+  ◆ withNullPrototype now guards against changes to the prototype of every object
+      dist/common-Bo3KCGim.js:20
+      function withNullPrototype(source) {
+    and 3 more; use --all to see them
 
   Also changed
   • has the same code in a different order or place
@@ -35,6 +51,12 @@ const output = `$ ${run}
     +     const options = withNullPrototype(_options);
           const runtimeChanged = options?.runtime && options.runtime !== this.options.runtime;
 
+  changed Tinypool.constructor  dist/index.js:701
+    - (options = {}) {
+    + (_options = {}) {
+    +     const options = withNullPrototype(_options);
+          if (options.minThreads !== void 0 && options.minThreads > 0 && options.minThreads < 1) options.minThreads = Math.max(1, Math.floor(options.minThr…
+
   and 6 more; use --all to see them`;
 // The same check with --json, from the same run. Long values are cut where the dots are.
 const json = `{
@@ -51,18 +73,25 @@ const json = `{
     { "rule": "moved-code", "level": "note", "message": "has the same code in a different order or place", "file": "dist/common-Qw-RoVFD.js" }
   ],
   "unread": [],
+  "hints": [
+    { "sign": "prototype", "message": "now guards against changes to the prototype of every object", "name": "ThreadPool.recycleWorkers", "file": "dist/index.js", "line": 683, "evidence": "const options = withNullPrototype(_options);" },
+    …
+  ],
   "stats": { "codeFiles": 7, "codeFilesChanged": 3, "otherFilesChanged": 2 },
   "advisories": {
     "fixed": [{ "id": "GHSA-85c8-ppgw-ccpr", "summary": "Tinypool: Prototype Pollution Gadget to RCE in run() options", "malware": false, "severity": "critical" }],
     "remaining": [],
     "introduced": []
   },
+  "released": { "from": "…", "to": "…", "first": "…" },
   "notChecked": []
 }`;
+const lock = 'git show main:package-lock.json > old.json\nnpx freepratique lock old.json package-lock.json';
+const action = `name: Dependencies\non:\n  pull_request:\n    paths: [package-lock.json]\npermissions:\n  contents: read\njobs:\n  freepratique:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v6\n      - uses: actions/setup-node@v6\n        with:\n          node-version: 24\n      - uses: RahulChoudhary05/freepratique@v0.2.0`;
 const lib = `import { checkUpdate } from 'freepratique';\n\nconst report = await checkUpdate('tinypool', { from: '2.1.1', to: '2.1.2' });\n\nconsole.log(report.verdict);  // 'NOW'\nconsole.log(report.reasons);  // why, in plain sentences\nconsole.log(report.findings); // each with a file, line and evidence`;
 const forms = [['check axios', 'The latest version with the one before'], ['check axios 1.13.0', 'That version with the one before'], ['check axios 1.12.0 1.13.0', 'Two versions you choose']] as const;
 ---
-<Page title="Docs: site, command line and JSON output | FreePratique" heading="Use it in a browser, a terminal or a build." kicker="Docs" crumb="Docs" updated="2026-12-29" next={['/check', '/how-it-works', '/rules']}
+<Page title="Docs: site, command line and JSON output | FreePratique" heading="Use it in a browser, a terminal or a build." kicker="Docs" crumb="Docs" updated="2026-12-31" next={['/check', '/how-it-works', '/rules']}
   description="Use FreePratique in the browser or from the command line: checking a package.json, keyboard shortcuts, options, exit codes for CI and the JSON result."
   intro="The site needs no setup. The command line does the same check and can stop a build.">
   <div class="with-rail">
@@ -92,7 +121,7 @@ const forms = [['check axios', 'The latest version with the one before'], ['chec
         <h2>On this site</h2>
         <dl class="how">
           <div><dt>One update</dt><dd><p>Open <a href="/check">the checker</a>, type a package name and press Enter. You get the latest version against the one before it.</p><p>To compare other versions, choose them in the two lists, or type <code>axios@1.13.0</code>.</p></dd></div>
-          <div><dt>A whole project</dt><dd><p>Paste its <a href="/check?new=manifest">package.json</a>. Each package is compared from the lowest version its range allows to the latest one, so <code>^1.13.0</code> starts at 1.13.0. The version you have installed may be newer.</p><p>Checks run one after another, and very large packages can take half a minute.</p></dd></div>
+          <div><dt>A whole project</dt><dd><p>Paste its <a href="/check?new=manifest">package.json</a>. Each package is compared from the lowest version its range allows to the latest one, so <code>^1.13.0</code> starts at 1.13.0. The version you have installed may be newer. Paste the package-lock.json instead to start from the exact version.</p><p>Checks run one after another, and very large packages can take half a minute.</p></dd></div>
           <div><dt>Where results live</dt><dd><p>Results stay in your browser. One that is more than a day old is checked again when you ask for the same update.</p><p>The address of a result can be shared: the other person’s browser runs the check again. <a href="/privacy">What leaves your browser</a></p></dd></div>
         </dl>
       </section>
@@ -116,12 +145,31 @@ const forms = [['check axios', 'The latest version with the one before'], ['chec
         <div class="scroll"><table><thead><tr><th scope="col">Option</th><th scope="col">Does</th></tr></thead><tbody>
           <tr><td><code>--all</code></td><td>Shows every change and note</td></tr>
           <tr><td><code>--json</code></td><td>Prints the <a href="#json">full result as JSON</a></td></tr>
+          <tr><td><code>--markdown</code></td><td>Prints a summary for a pull request or a build page</td></tr>
           <tr><td><code>--registry &lt;url&gt;</code></td><td>Uses another npm registry</td></tr>
           <tr><td><code>--version</code>, <code>--help</code></td><td>Print the version or a short help text</td></tr>
         </tbody></table></div>
         <h3>What you see</h3>
-        <Code code={output} label="Real output, 29 December 2026" copy={false} output />
+        <Code code={output} label="Real output, 31 December 2026" copy={false} output />
         <p class="soft">In a terminal the answer is also coloured. The site shows the same result with <a href="/check?p=tinypool&from=2.1.1&to=2.1.2">its flag</a>.</p>
+      </section>
+
+      <section id="lockfile">
+        <h2>A whole lockfile</h2>
+        <p>One update often changes dozens of packages, and most of them are not in your package.json. This checks every one that differs between two lockfiles.</p>
+        <Code code={lock} label="Compare with the main branch" />
+        <p>It reads package-lock.json, yarn.lock, pnpm-lock.yaml and bun.lock. Use <code>-</code> as a file name to read one from a pipe. It also says when the lockfile itself looks edited by hand. Packages from another registry are listed as not checked, and their names are not sent to anybody.</p>
+      </section>
+
+      <section id="action">
+        <h2>GitHub Action</h2>
+        <p>It compares the lockfile of a pull request with its target, writes the result on the summary page of the run, and fails on WAIT or when a package could not be checked.</p>
+        <Code code={action} label=".github/workflows/dependencies.yml" />
+        <div class="scroll"><table><thead><tr><th scope="col">Input</th><th scope="col">Does</th></tr></thead><tbody>
+          <tr><td><code>lockfile</code></td><td>Names the lockfile, if it is not in the main folder</td></tr>
+          <tr><td><code>base</code></td><td>Names the branch or commit to compare with</td></tr>
+          <tr><td><code>fail</code></td><td><code>never</code> only reports. The default is <code>wait</code></td></tr>
+        </tbody></table></div>
       </section>
 
       <section id="exit-codes">
@@ -130,14 +178,14 @@ const forms = [['check axios', 'The latest version with the one before'], ['chec
         <table class="codes"><thead><tr><th scope="col">Code</th><th scope="col">Meaning</th><th scope="col">Answers</th></tr></thead><tbody>
           <tr><td class="fig num">0</td><td>Finished</td><td><span class="set"><span class="verdict"><Flag of="NOW" />NOW</span><span class="verdict"><Flag of="ROUTINE" />ROUTINE</span><span class="verdict"><Flag of="UNSURE" />UNSURE</span></span></td></tr>
           <tr><td class="fig num">1</td><td>WAIT, or known malware</td><td><span class="set"><span class="verdict"><Flag of="WAIT" />WAIT</span></span></td></tr>
-          <tr><td class="fig num">2</td><td>The check could not run, so there is no answer</td><td class="soft">None</td></tr>
+          <tr><td class="fig num">2</td><td>A check could not run, so there is no full answer</td><td class="soft">None</td></tr>
         </tbody></table>
       </section>
 
       <section id="json">
         <h2>JSON result</h2>
         <div class="scroll"><table><thead><tr><th scope="col">Field</th><th scope="col">Contains</th></tr></thead><tbody>
-          <tr><td><code>verdict</code>, <code>reasons</code></td><td>The answer and why</td></tr><tr><td><code>findings</code></td><td>New abilities. <code>level</code> is <code>stop</code> or <code>note</code></td></tr><tr><td><code>changes</code></td><td>Code changes with every place they appear, and the code before and after</td></tr><tr><td><code>advisories</code></td><td>Published problems that are fixed, remaining or introduced. Missing when the lookup failed</td></tr><tr><td><code>unread</code>, <code>notChecked</code></td><td>What the answer does not cover</td></tr>
+          <tr><td><code>verdict</code>, <code>reasons</code></td><td>The answer and why</td></tr><tr><td><code>findings</code></td><td>New abilities. <code>level</code> is <code>stop</code> or <code>note</code></td></tr><tr><td><code>hints</code></td><td>Changes that look like a security fix. They never change the answer</td></tr><tr><td><code>changes</code></td><td>Code changes with every place they appear, and the code before and after</td></tr><tr><td><code>advisories</code></td><td>Published problems that are fixed, remaining or introduced. Missing when the lookup failed</td></tr><tr><td><code>unread</code>, <code>notChecked</code></td><td>What the answer does not cover</td></tr>
         </tbody></table></div>
         <h3>A real result, shortened</h3>
         <Code code={json} label={`${run} --json`} copy={false} />

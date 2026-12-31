@@ -14,9 +14,13 @@ npx freepratique check tinypool 2.1.1 2.1.2
 
   Security problems this version fixes
   • GHSA-85c8-ppgw-ccpr (critical)  Tinypool: Prototype Pollution Gadget to RCE in run() options
+
+  Looks like part of a security fix
+  ◆ Tinypool.run now guards against changes to the prototype of every object
+      dist/index.js:712
 ```
 
-This is the start of a real result. The changed lines of code follow it. No account and no API key.
+This is part of a real result. The changed lines of code follow it. No account and no API key.
 
 ## The problem
 
@@ -90,9 +94,15 @@ Only what is **new** in the update counts. Some examples:
 | Install scripts | A new `postinstall` that runs by itself during install |
 | New abilities | Code that can now start other programs |
 | Odd dependencies | One installed from a web address instead of npm, or one published only days ago |
+| Hiding | Invisible characters, or code that reads differently from how it runs |
+| Leaks | An anonymous drop point such as a request inbox, a tunnel or a chat webhook |
 | Public records | The version is listed as malware, or has a new published problem |
 
 The full list is on the [rules page](https://freepratique.pages.dev/rules).
+
+### Signs of a quiet fix
+
+Many security fixes ship without a word about security. FreePratique points at changes that have the shape of one, such as a new `__proto__` guard, a shell that is no longer used, or a new check of the origin. These signs only say "read this sooner". They never lead to NOW, because a hacked release could fake them.
 
 ## Use it
 
@@ -106,13 +116,50 @@ Needs Node.js 22.13 or newer. Nothing to install first.
 | `npx freepratique check axios 1.13.0` | That version with the one before it |
 | `npx freepratique check axios 1.12.0 1.13.0` | Any two versions |
 
+### A whole lockfile
+
+One update often changes dozens of packages. This checks every one that differs, including those that other packages pull in:
+
+```bash
+git show main:package-lock.json > old.json
+npx freepratique lock old.json package-lock.json
+```
+
+It reads `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml` and `bun.lock`. It also warns when the lockfile itself looks edited by hand: another hash for the same version, a new download address, or an address that belongs to another package.
+
+### Options
+
 | Option | Does |
 |---|---|
 | `--all` | Shows every change and note |
 | `--json` | Prints the full result as JSON |
+| `--markdown` | Prints a summary for a pull request |
 | `--registry <url>` | Uses another npm registry |
 
-### In a build
+### In a pull request
+
+```yaml
+# .github/workflows/dependencies.yml
+name: Dependencies
+on:
+  pull_request:
+    paths: [package-lock.json]
+permissions:
+  contents: read
+jobs:
+  freepratique:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: RahulChoudhary05/freepratique@v0.2.0
+```
+
+The result is on the summary page of the run. The step fails on WAIT, or when a package could not be checked. Set `fail: never` to only report.
+
+### In any build
 
 The exit code is enough to stop a build:
 
@@ -120,11 +167,11 @@ The exit code is enough to stop a build:
 |---|---|
 | `0` | Finished: NOW, ROUTINE or UNSURE |
 | `1` | WAIT, or known malware |
-| `2` | The check could not run, so there is no answer |
+| `2` | A check could not run, so there is no full answer |
 
 ```yaml
-# A GitHub Actions step. It fails if the answer is WAIT.
-- run: npx --yes freepratique@0.1.0 check axios 1.12.0 1.13.0
+# Fails if the answer is WAIT.
+- run: npx --yes freepratique@0.2.0 check axios 1.12.0 1.13.0
 ```
 
 ### As a library
@@ -141,11 +188,11 @@ console.log(report.findings); // each with its rule and message, and the file an
 
 ### In the browser
 
-[freepratique.pages.dev/check](https://freepratique.pages.dev/check) runs the same engine on your own device. It can also check every package in a `package.json`.
+[freepratique.pages.dev/check](https://freepratique.pages.dev/check) runs the same engine on your own device. It can also check every package in a `package.json` or `package-lock.json`.
 
 ## Does it work?
 
-Measured on 29 December 2026. The releases and scripts are in [`research/`](https://github.com/RahulChoudhary05/freepratique/tree/main/research), so you can repeat it.
+Measured on 31 December 2026 with version 0.2. The releases and scripts are in [`research/`](https://github.com/RahulChoudhary05/freepratique/tree/main/research), so you can repeat it.
 
 ```text
 58 releases that fix a published security problem
@@ -166,11 +213,12 @@ One block is two releases.
 
 - **Security fixes:** all 58 answers named the right problem, and none was a false WAIT. These problems were already published.
 - **Ordinary releases:** all 3 WAIT answers were harmless projects. The lookup of published problems was switched off for this test, to see the code rules alone, so NOW was not possible.
+- **Quiet fixes:** without looking at any advisory, the signs showed up in 12 of 29 real fixes (41%) and 4 of 49 ordinary releases (8%). These are releases that were not looked at while the signs were written.
 - **UNSURE is common on purpose.** The tool says ROUTINE only when nothing that could matter has changed. It does not guess.
 
 ## What it cannot do yet
 
-- **Find a fix nobody has announced.** NOW needs a published problem. The database behind `npm audit`, which osv.dev also uses for npm advisories, listed fixes a median of 23 days after release ([1,182 cases](https://freepratique.pages.dev/research)).
+- **Find every quiet fix.** The signs miss more than half of them, and NOW still needs a published problem. The database behind `npm audit`, which osv.dev also uses for npm advisories, listed fixes a median of 23 days after release ([1,182 cases](https://freepratique.pages.dev/research)).
 - **Tell whether your app uses the changed code.**
 - **Give a malware catch rate.** It has not been measured yet. A test on a public malware collection is planned.
 - **Be quick on huge packages.** Next.js took about 85 seconds and 2 GB of memory on an 8 GB laptop.
@@ -193,8 +241,9 @@ npm run check
 | Folder | Holds |
 |---|---|
 | `src/` | The engine and command line. One runtime dependency: `acorn` |
-| `test/` | 339 tests. None of them use the network |
+| `test/` | 408 tests. None of them use the network |
 | `research/` | The data and scripts behind the numbers above |
+| `action.yml` | The GitHub Action, with its script in `action.sh` |
 | `site/` | The website, built with Astro. `npm ci`, then `npm run dev` |
 
 Found a wrong answer? [Open an issue](https://github.com/RahulChoudhary05/freepratique/issues) with the package name and both versions.

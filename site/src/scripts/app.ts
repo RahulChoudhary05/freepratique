@@ -306,7 +306,7 @@ function drawManifest() {
       const r = readDependencies(area.value); wanted = r.wanted;
       const row = (w: Wanted) => h('li', null, h('b', null, w.name), h('span', null, `${w.from} → latest`));
       const list = h('ul', { class: 'preview' }, wanted.slice(0, SHOW).map(row));
-      found.append(h('h2', null, `${wanted.length} ${wanted.length === 1 ? 'package' : 'packages'} will be checked`), h('p', { class: 'soft' }, 'Each one from the lowest version its range allows to the latest. They run one after another.'), list);
+      found.append(h('h2', null, `${wanted.length} ${wanted.length === 1 ? 'package' : 'packages'} will be checked`), h('p', { class: 'soft' }, `Each one from the ${r.installed ? 'version you have installed' : 'lowest version its range allows'} to the latest. They run one after another.`), list);
       if (wanted.length > SHOW) { const more = h('button', { class: 'btn small', type: 'button', onclick: () => { list.append(...wanted.slice(SHOW).map(row)); more.remove(); } }, `Show ${wanted.length - SHOW} more`); found.append(h('p', { class: 'tools' }, more)); }
       if (wanted.length + checks.length > MAX) found.append(h('p', { class: 'bad' }, `Only the newest ${MAX} checks are kept, so older ones will be dropped.`));
       if (r.skipped.length) found.append(h('details', null, h('summary', null, `${r.skipped.length} will be skipped`), h('ul', { class: 'bullets' }, r.skipped.map(s => h('li', null, `${s.name}: ${s.why}`)))));
@@ -314,14 +314,14 @@ function drawManifest() {
     } catch (e) { area.setAttribute('aria-invalid', 'true'); found.append(h('h2', null, 'This file cannot be read'), h('p', { class: 'bad' }, (e as Error).message)); }
   };
   area.addEventListener('input', debounce(read, 200));
-  const take = async (f?: File | null) => { if (!f) return; if (f.size >= 2_000_000) { toast('That file is too large to be a package.json.'); return; } area.value = await f.text(); read(); };
+  const take = async (f?: File | null) => { if (!f) return; if (f.size >= 20_000_000) { toast('That file is too large to be a package.json or a lockfile.'); return; } area.value = await f.text(); read(); };
   const file = h('input', { type: 'file', accept: '.json,application/json', class: 'sr', id: 'file', onchange: () => void take(file.files?.[0]) });
   const drop = h('div', { class: 'drop' }, h('label', { for: 'manifest' }, 'Paste the file, or drop it here'), area, h('div', { class: 'tools' }, file, h('label', { class: 'btn', for: 'file' }, 'Choose a file'), h('button', { class: 'btn', type: 'button', onclick: () => { area.value = ''; read(); area.focus(); } }, 'Clear')));
   drop.addEventListener('dragover', e => { e.preventDefault(); drop.setAttribute('data-over', ''); });
   drop.addEventListener('dragleave', () => drop.removeAttribute('data-over'));
   drop.addEventListener('drop', e => { e.preventDefault(); drop.removeAttribute('data-over'); void take(e.dataTransfer?.files[0]); });
   try { area.value = sessionStorage.getItem('fp:draft') ?? ''; } catch { /* empty */ }
-  main.replaceChildren(h('div', { class: 'paste' }, h('header', null, h('h1', { class: 'title', tabindex: '-1' }, 'Check a whole package.json'), h('p', { class: 'soft' }, 'The file stays in this browser. Only package names and versions are sent, to npm and osv.dev. If you use private packages, delete their names first.')), drop, found));
+  main.replaceChildren(h('div', { class: 'paste' }, h('header', null, h('h1', { class: 'title', tabindex: '-1' }, 'Check a whole package.json'), h('p', { class: 'soft' }, 'You can also paste a package-lock.json, which knows the exact versions you have. The file stays in this browser. Only package names and versions are sent, to npm and osv.dev. If you use private packages, delete their names first.')), drop, found));
   read();
 }
 

@@ -1,4 +1,5 @@
 import { sameBytes } from './bytes.ts';
+import { codeHints, logHints } from './hints.ts';
 import { manifests, namedByManifest, readCode, relativeLoads, type CodeFile, type Facts } from './live.ts';
 import { matchUnits } from './match.ts';
 import { parseSource } from './parse.ts';
@@ -70,5 +71,7 @@ export function compareSnapshots(before: PackageSnapshot, after: PackageSnapshot
   const other = compareOtherFiles(before, after, p => old.has(p) || now.has(p), said, kinds.has('process') || kinds.has('dynamic-code'));
   unread.push(...other.unread); findings.push(...other.findings);
   findings.sort((a, b) => Number(b.level === 'stop') - Number(a.level === 'stop'));
-  return { changes, findings, unread, stats: { codeFiles: now.size, codeFilesChanged: changed, otherFilesChanged: other.count } };
+  // Code that arrives in one piece would match nearly every sign, and there is nothing it could have fixed.
+  const firstCode = !old.size && now.size > 0, hints = firstCode ? [] : [...logHints(before, after), ...codeHints(changes)];
+  return { changes, findings, unread, hints, ...(firstCode ? { firstCode } : {}), stats: { codeFiles: now.size, codeFilesChanged: changed, otherFilesChanged: other.count } };
 }

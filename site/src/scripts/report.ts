@@ -1,4 +1,5 @@
 import { lineDiff, nearEdits } from '../../../src/diff.ts';
+import { age, placesOf } from '../../../src/words.ts';
 import type { CodeChange, Finding, Report } from '../../../src/index.ts';
 import { FLAGS } from '../flags.ts';
 import { flag, h, visible } from './dom.ts';
@@ -25,14 +26,18 @@ export function renderReport(r: Report, tools: Node): Node[] {
   if (a) for (const [title, short, list, hot] of [['Security problems it fixes', 'Fixes', a.fixed, false], ['Security problems it still has', 'Still has', a.remaining, true], ['Security problems it adds', 'Adds', a.introduced, true]] as const) {
     if (list.length) add(title, short, list.length, hot, h('ul', { class: 'plain' }, list.map(v => h('li', null, h('p', null, visible(v.summary)), h('p', { class: 'where' }, h('a', { href: `https://osv.dev/vulnerability/${encodeURIComponent(v.id)}`, rel: 'noreferrer', target: '_blank' }, v.id), v.malware ? ' malware' : v.severity ? ` ${v.severity}` : '')))));
   }
+  // Results saved by an older version have no hints.
+  const hints = placesOf(r.hints ?? []).map((x): Finding => ({ rule: x.sign, level: 'note', message: x.name ? `"${x.name}" ${x.message}` : x.message, file: x.file, line: x.line, evidence: x.evidence }));
+  if (hints.length) add(a?.fixed.length ? 'Looks like part of a security fix' : 'May quietly fix a security problem', 'Looks like a fix', hints.length, false, findings(hints, false));
   if (notes.length) add('Also changed', 'Also changed', notes.length, false, findings(notes, false));
   parts.push({ title: 'Code changes', short: 'Code changes', n: r.changes.length, el: changes(r) });
   const gaps = [...r.unread.map(u => `${visible(u.file)} could not be read: ${u.why}.`), ...r.notChecked.map(visible)];
   add('What this answer does not cover', 'Not covered', gaps.length || undefined, gaps.length > 0, h('ul', { class: 'bullets' }, gaps.map(g => h('li', null, g)),
-    h('li', null, 'Whether your own app uses the changed code.'), r.verdict === 'NOW' ? null : h('li', null, 'Whether a change quietly fixes a security problem nobody has announced.'), h('li', null, `Packages that ${r.name} itself depends on, apart from newly added ones.`)));
+    h('li', null, 'Whether your own app uses the changed code.'), r.verdict === 'NOW' ? null : h('li', null, 'A quiet security fix that has none of the usual signs.'), h('li', null, `Packages that ${r.name} itself depends on, apart from newly added ones.`)));
   // The strip jumps to a part and hands it the focus. It does not change the address, so a shared link stays the same.
   const jump = h('nav', { class: 'jump', 'aria-label': 'Parts of this result' }, parts.map(p => h('button', { type: 'button', 'data-hot': p.hot, onclick: () => { p.el.scrollIntoView({ block: 'start' }); p.el.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true }); } }, p.short, p.n === undefined ? null : h('span', null, p.n))));
-  return [answerHead(r.verdict, `${r.name}  ${r.from} → ${r.to}`, r.reasons), tools, facts, jump, ...parts.map(p => p.el)];
+  const when = age(r.released?.to);
+  return [answerHead(r.verdict, `${r.name}  ${r.from} → ${r.to}`, when ? [...r.reasons, `${r.to} was published ${when}.`] : r.reasons), tools, facts, jump, ...parts.map(p => p.el)];
 }
 
 const section = (title: string, ...body: (Node | null)[]) => h('section', { class: 'part' }, h('h2', { tabindex: '-1' }, title), body);

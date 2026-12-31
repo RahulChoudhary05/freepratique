@@ -1,5 +1,5 @@
 ---
-import { ORDINARY } from '../measured.ts';
+import { ORDINARY, HINTS } from '../measured.ts';
 import { author } from '../author.ts';
 import Diff from '../components/Diff.astro';
 import Flag from '../components/Flag.astro';
@@ -24,13 +24,13 @@ const signs = [
 const faq = [
   ['How is this different from npm audit?', 'npm audit tells you about security problems listed in GitHub’s database. FreePratique reads the code of the update itself, so it can show a new install script or network call on the first day. It also looks up published problems, so you see both together.'],
   ['Does it run the package?', 'No. Both versions are downloaded into memory, checked against the hash npm published, and read as text. The packages are never installed, saved to disk or run. The result, with the lines that changed, is kept in your own browser so that you can open it again.'],
-  ['Does it use AI?', 'Not in version 0.1. Every answer comes from fixed rules you can read. An AI step that looks for quiet security fixes is planned, and it will be able to raise an alarm but never to clear one.'],
+  ['Does it use AI?', 'No. Every answer comes from fixed rules you can read. An AI step that finds more quiet security fixes is planned, and it will be able to raise an alarm but never to clear one.'],
   ['Does WAIT mean the update is malware?', `No. It means the update gained an ability worth a look. In our test, ${ORDINARY.wait} of ${ORDINARY.total} ordinary releases got WAIT, and all of them were harmless projects. Known malware is named as malware.`],
   ['What does it cost?', 'Nothing. The check runs in your browser and talks to two free public services, npm and osv.dev.'],
 ];
 ---
 <Base title="FreePratique: read an npm update before it runs" description="Compare two versions of any npm package and see what really changed: new abilities, install scripts, security fixes and the lines that prove it. Free."
-  schema={[{ '@type': 'WebSite', name: 'FreePratique', alternateName: ['Free Pratique npm', 'freepratique.pages.dev'], url: 'https://freepratique.pages.dev/', publisher: author }, { '@type': 'SoftwareApplication', name: 'FreePratique', applicationCategory: 'DeveloperApplication', operatingSystem: 'Any', url: 'https://freepratique.pages.dev/', softwareVersion: '0.1.0', author, downloadUrl: 'https://www.npmjs.com/package/freepratique', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }, { '@type': 'FAQPage', mainEntity: faq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) }]}>
+  schema={[{ '@type': 'WebSite', name: 'FreePratique', alternateName: ['Free Pratique npm', 'freepratique.pages.dev'], url: 'https://freepratique.pages.dev/', publisher: author }, { '@type': 'SoftwareApplication', name: 'FreePratique', applicationCategory: 'DeveloperApplication', operatingSystem: 'Any', url: 'https://freepratique.pages.dev/', softwareVersion: '0.2.0', author, downloadUrl: 'https://www.npmjs.com/package/freepratique', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }, { '@type': 'FAQPage', mainEntity: faq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) }]}>
   <section class="hero wrap">
     <h1>Read the update before it runs.</h1>
     <p class="lead">Every npm update is code from a stranger. FreePratique compares it with the version before it, or any version you choose, and gives one of four answers, with the lines that prove it.</p>
@@ -100,8 +100,8 @@ const faq = [
     </div>
     <dl class="tally">{([['UNSURE', ORDINARY.unsure], ['ROUTINE', ORDINARY.routine], ['WAIT', ORDINARY.wait]] as const).map(([v, n]) => <div><dt><span class="verdict"><Flag of={v} />{v}</span></dt><dd class="fig num">{n}<small> of {ORDINARY.total}</small></dd></div>)}</dl>
     <div class="two">
-      <p>When code changes, version 0.1 can show you exactly what changed, but it cannot tell you what the change is for.</p>
-      <p>Spotting a fix like the one above from its code, on day one, is the next step. Today it says NOW only once the problem is listed on osv.dev.</p>
+      <p>When code changes, it can show you exactly what changed, but it cannot tell you for certain what the change is for.</p>
+      <p>It can point at changes that look like a quiet fix. In our test that found {HINTS.found} of {HINTS.fixes} real ones, so it misses more than half. It says NOW only once the problem is listed on osv.dev.</p>
     </div>
     <p><a href="/research">See the measurements and their limits</a></p>
   </section>

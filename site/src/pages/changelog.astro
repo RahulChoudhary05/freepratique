@@ -1,12 +1,14 @@
 ---
 import Page from '../layouts/Page.astro';
 ---
-<Page next={['/docs', '/how-it-works']} title="Changelog: what is new in each version | FreePratique" heading="Changelog" crumb="Changelog" updated="2026-12-29" description="Every FreePratique release and what changed in it, starting with version 0.1: the rule engine, the browser checker and the command-line tool."
+<Page next={['/docs', '/how-it-works']} title="Changelog: what is new in each version | FreePratique" heading="Changelog" crumb="Changelog" updated="2026-12-31" description="Every FreePratique release and what changed in it, from the first rule engine to whole lockfiles, quiet security fixes and the GitHub Action."
   intro="What each version added, and what is planned next.">
   <div class="prose">
+    <h2>0.2, December 2026</h2>
+    <ul><li>Checks a whole lockfile update at once, including packages that other packages pull in: <code>freepratique lock old new</code>. It reads package-lock.json, yarn.lock, pnpm-lock.yaml and bun.lock.</li><li>Notices a lockfile that was edited by hand: another hash, another address or another package behind the same name.</li><li>Points at changes that look like a quiet security fix, before anybody has listed one.</li><li>New warning signs: invisible text, code that reads differently from how it runs, anonymous drop points, bare number addresses and places that run code again later.</li><li>A GitHub Action, and <code>--markdown</code> for pull requests.</li><li>Shows how old a release is and whether it is deprecated, and says so when the older version was an empty placeholder.</li><li>Tries again when npm or osv.dev has a short hiccup.</li><li>On this site, a package-lock.json can be pasted, so that checks start from the version you really have.</li></ul>
     <h2>0.1, December 2026</h2>
     <ul><li>Compares two npm versions by structure, ignoring comments and formatting.</li><li>Compares every other file and every package.json field that decides what gets loaded.</li><li>Refuses archives that npm might unpack differently from this tool.</li><li>Finds new abilities, install scripts, young, swapped or outside dependencies and lost provenance.</li><li>Looks up published problems and known malware on osv.dev.</li><li>Runs in the browser and on the command line, with the same engine.</li></ul>
     <h2>Planned</h2>
-    <ul><li>An AI step that looks for quiet security fixes, using your own free key or a local model.</li><li>A check of whether your app uses the changed code.</li><li>A GitHub Action for update pull requests.</li></ul>
+    <ul><li>An AI step that finds more quiet security fixes, using your own free key or a local model.</li><li>A test on a public collection of real malware.</li><li>A check of whether your app uses the changed code.</li></ul>
   </div>
 </Page>

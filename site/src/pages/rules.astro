@@ -18,12 +18,23 @@ const stop: Group[] = [
   ['abilities', 'New abilities', [
     ['Starts programs', 'The package loads child_process or a similar module for the first time.'],
     ['Uses the network', 'The package uses, wraps or replaces fetch, http, sockets or a network library for the first time.'],
+    ['Contacts a bare number', 'In a package that uses the network, it newly contains an address that is only a number, such as 45.61.150.83. Private addresses and public name servers do not count.'],
     ['Runs text as code', 'eval, new Function, vm or a similar feature appears for the first time, also under another name.'],
   ]],
   ['hiding', 'Hiding and taking', [
+    ['Invisible text', 'The code newly contains a long row of characters no editor shows, or characters outside of any text that make code read in another order than it runs.'],
+    ['Anonymous drop point', 'It newly contains an address where anybody can collect data without a name: a request inbox, a tunnel, or a chat webhook or paste with a key in it.'],
+    ['Comes back later', 'It newly names a place that runs code again, such as .bashrc, a scheduled task, a git hook or .github/workflows, in a release that also gains a way to change files, reach out or start programs.'],
     ['Hides what it does', 'A powerful global is reached by a name in pieces or made up while running, or the code is full of scrambled names such as _0x3fa2.'],
-    ['Takes secrets', 'It newly reads all environment variables or a place where keys are kept, in a release that also gains a web address, a network or program ability, or a way to run text as code. A known token variable counts with the first three.'],
+    ['Takes secrets', 'It newly reads all environment variables or a place where keys are kept, including the key service of cloud machines, in a release that also gains a web address, a network or program ability, or a way to run text as code. A known token variable counts with the first three.'],
     ['Hidden payload', 'It newly contains a long packed string, together with a new network or program ability, or a new way to run text as code.'],
+  ]],
+  ['lockfile', 'In a lockfile', [
+    ['Another hash', 'The same version has a different hash than before. A published version never changes, so its hash cannot either.'],
+    ['Another place', 'A package is downloaded from a place the project did not use before, or moves away from npm.'],
+    ['Another package', 'The name or version in the lockfile is not the one its address downloads.'],
+    ['New and very young', 'A package that is new to the project has been on npm for less than 30 days.'],
+    ['New with a known problem', 'A package that is new to the project has a published security problem.'],
   ]],
   ['record', 'Build record', [
     ['Lost build record', 'The old version had public npm provenance and the new one does not.'],
@@ -37,6 +48,7 @@ const note: Group[] = [
     ['Changes files', 'New use of write, delete or rename functions.'],
     ['Names a folder for AI tools', 'The code now mentions a place where AI coding tools keep their instructions, such as .cursor/skills.'],
     ['Reads a setting or a secret', 'A new environment variable, key location or packed string without a new way to send it out.'],
+    ['Names a place that runs code later', 'Such as .bashrc or .github/workflows, without a new way to change files, reach out or start programs.'],
     ['Loads code by a made-up name', 'require() or import() of a name built while running, or require handed to other code.'],
     ['Text it can run itself', 'A comment or a description in package.json changed, in a package that reads its own text and runs text as code.'],
     ['Same code, other order or place', 'Every statement existed before, but not in this order or this file.'],
@@ -48,6 +60,8 @@ const note: Group[] = [
     ['Runs something during install', 'It can run a script or build during install, as before. What that downloads is not in the package. This note alone does not hold back NOW.'],
     ['Install files', 'A file that an install script starts was changed, or the native build settings were.'],
     ['Different publisher', 'Another npm account published this version.'],
+    ['Deprecated release', 'Its own maintainers mark the new version as deprecated, and not the old one.'],
+    ['Missing hash', 'A lockfile no longer has a hash for a version that had one.'],
   ]],
   ['files', 'Files it does not judge', [
     ['Programs and build files', 'A binary, WebAssembly file, shell script or C source was added or changed. This tool does not read them.'],
@@ -58,7 +72,7 @@ const note: Group[] = [
 const count = (g: Group[]) => g.reduce((n, x) => n + x[2].length, 0);
 const stops = count(stop), notes = count(note);
 ---
-<Page title="Rules: every warning sign in an npm update | FreePratique" heading="Every rule, in the open." kicker="Rules" crumb="Every rule" updated="2026-12-29" next={['/how-it-works', '/research', '/check']}
+<Page title="Rules: every warning sign in an npm update | FreePratique" heading="Every rule, in the open." kicker="Rules" crumb="Every rule" updated="2026-12-31" next={['/how-it-works', '/research', '/check']}
   description="Every warning sign and note FreePratique looks for in an npm update, from install scripts and young dependencies to hidden eval and lost provenance."
   intro="There is no hidden score. An update gets WAIT when at least one warning sign matches. A note never causes WAIT, but it does rule out ROUTINE.">
   <dl slot="aside" class="tally">
@@ -72,7 +86,8 @@ const stops = count(stop), notes = count(note);
       <ol>
         <li><a href="#warning-signs">Warning signs<span class="num">{stops}</span></a></li>
         <li><a href="#notes">Notes<span class="num">{notes}</span></a></li>
-        <li class="gap"><a href="#files">Which files count</a></li>
+        <li class="gap"><a href="#quiet">Signs of a quiet fix</a></li>
+        <li><a href="#files">Which files count</a></li>
         <li><a href="#now">When a fix is not enough</a></li>
         <li><a href="#limits">How to get past this</a></li>
       </ol>
@@ -106,6 +121,14 @@ const stops = count(stop), notes = count(note);
       ))}
       <p class="none" data-empty hidden>No rule matches this filter. <button class="btn small" type="button" data-clear>Clear the filter</button></p>
 
+      <section class="ledger" id="quiet">
+        <h2>Signs of a quiet fix</h2>
+        <div>
+          <p>Many security fixes ship without a word about security. Since version 0.2, changes with the shape of one are shown first, so that you read them sooner:</p>
+          <ul class="calm"><li>a guard against <code>__proto__</code></li><li>a program started without a shell, where there was one</li><li>secrets compared in constant time</li><li>a check that a path stays inside its folder</li><li>a value that is now escaped, cleaned or limited in size</li><li>a check of the origin, signature or login</li><li>secure random numbers instead of <code>Math.random</code></li><li>a header that limits what a page may load</li><li>words such as “attacker” or a CVE number in the new code or the list of changes</li></ul>
+          <p>A sign never changes the answer and never leads to NOW, because a hacked release could fake it. <a href="/research#signs">How often the signs are right</a></p>
+        </div>
+      </section>
       <section class="ledger" id="files">
         <h2>Which files count</h2>
         <div>
@@ -127,7 +150,7 @@ const stops = count(stop), notes = count(note);
         <h2>How somebody could get past this</h2>
         <div>
           <p class="big">Rules read code; they do not run it. An attacker who studies them can hide.</p>
-          <p>A package that already uses the network can send data to a new address and only a note will show. Code can also be built up while running in ways no fixed rule recognises.</p>
+          <p>A package that already uses the network can send data to a new address with an ordinary name, and only a note will show. Code can also be built up while running in ways no fixed rule recognises.</p>
           <p>Treat a quiet result as “no known warning sign”, never as proof of safety.</p>
         </div>
       </section>
@@ -157,7 +180,7 @@ const stops = count(stop), notes = count(note);
   /* The same square the checker puts before a warning sign. Notes get an empty one. */
   .group dt::before { content: ''; position: absolute; left: 0; top: .42rem; width: .7rem; height: .7rem; } .stop dt::before { background: var(--stop); } .note dt::before { border: 1.5px solid var(--quiet); }
   .none { margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; color: var(--soft); }
-  #files { margin-top: clamp(3.5rem, 7vw, 5rem); }
+  #quiet { margin-top: clamp(3.5rem, 7vw, 5rem); }
   .calm { margin: .75rem 0; padding: 0; list-style: none; border-top: 1px solid var(--line); max-width: 64ch; } .calm li { padding: .5rem 0; border-bottom: 1px solid var(--line); color: var(--text); }
   .big { font-size: clamp(1.25rem, 2.1vw, 1.6rem); line-height: 1.35; font-weight: 560; letter-spacing: -.012em; color: var(--text) !important; }
   @media (max-width: 70rem) { .group { grid-template-columns: minmax(0, 1fr); } .group h3 { padding-top: 1.4rem; } }

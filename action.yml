@@ -1,0 +1,29 @@
+name: FreePratique
+description: Reads what really changed in every npm package that a pull request updates, and stops the ones that gain something risky.
+author: Rahul Choudhary
+branding: { icon: flag, color: yellow }
+inputs:
+  lockfile:
+    description: The lockfile to check. Found by itself when it is package-lock.json, npm-shrinkwrap.json, pnpm-lock.yaml, yarn.lock or bun.lock in the main folder.
+    default: ''
+  base:
+    description: The branch, tag or commit to compare with. The default is the target of the pull request, or the commit before a push.
+    default: ''
+  fail:
+    description: What makes the step fail. "wait" for WAIT and for packages that could not be checked, or "never" to only report.
+    default: wait
+outputs:
+  answer:
+    description: NOW, WAIT, ROUTINE or UNSURE. Empty when there was nothing to compare.
+    value: ${{ steps.check.outputs.answer }}
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      # Values go through the environment, so that a branch name can never become part of a command.
+      env:
+        LOCKFILE: ${{ inputs.lockfile }}
+        BASE: ${{ inputs.base || github.base_ref || github.event.before }}
+        FAIL: ${{ inputs.fail }}
+      run: bash "$GITHUB_ACTION_PATH/action.sh"
